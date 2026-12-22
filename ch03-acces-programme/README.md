@@ -50,6 +50,18 @@ Les deux programmes écrivent la réservation 9001 dans la base club, puis la su
 python python/demo_active_record.py
 ```
 
+### Autres démonstrations (figures 3.4 à 3.12)
+
+| Section | Programme ou script |
+| --- | --- |
+| 3.4 | java : Activites et LotReservations |
+| 3.5 | python/demo_odbc.py (exige psqlODBC et un DSN nommé club) |
+| 3.6 | python/demo_psycopg.py |
+| 3.9.3 | python/demo_places.py |
+| 3.9.4 | sql/pagination.sql |
+| 3.10 | sql/importation.sql (base vide contenant schema.sql) |
+| 3.12 | sql/declencheur_essai.sql (schema.sql et declencheur.sql) |
+
 ## 5. Charger les données
 
 Les fichiers de la section 3.10 et de l’étude de cas sont dans le dossier donnees : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, personnes_utf8.xml et nouveaux.csv (exercice 3.6). Le fichier compose.yaml du chapitre 2 rend ce dossier visible dans le conteneur pg-club sous le chemin /donnees ; c’est ce chemin qu’utilisent les commandes COPY et pg_read_file du chapitre.
