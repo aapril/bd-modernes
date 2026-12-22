@@ -110,10 +110,10 @@ docker compose down -v
 
 ## Travaux pratiques
 
-- LevelDB (section 13.10) : `git clone https://github.com/rodrigueNTprojects/tp_levelDB_IND500.git`, puis suivez son README (Go 1.22 ou plus récent).
-- CouchDB (section 13.11) : `git clone https://github.com/rodrigueNTprojects/couchdb-tp.git`, puis suivez son README.
+- LevelDB (section 13.10) : `git clone https://github.com/rodNTprojects/leveldb-tp.git`, puis suivez son README (Go 1.22 ou plus récent).
+- CouchDB (section 13.11) : `git clone https://github.com/rodNTprojects/couchdb-tp.git`, puis suivez son README.
 
 Problèmes connus, constatés en compilant ces dépôts le 16 novembre 2026 :
 - dans couchdb-tp, `cmd/cleanup/main.go` (ligne 98) utilise `node.Name`, qui n’existe pas ; remplacez-le par `node.Description` ;
 - dans couchdb-tp, `pkg/conflict/resolver.go` ne compile pas tant que les trois zones « TODO » ne sont pas complétées : c’est voulu ;
-- dans tp_levelDB_IND500, le message final de `bin/setup` propose `./bin/benchmark`, alors que l’outil s’appelle `bin/compare`.
+- dans leveldb-tp, le message final de `bin/setup` propose `./bin/benchmark`, alors que l’outil s’appelle `bin/compare`.

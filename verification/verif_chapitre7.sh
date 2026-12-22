@@ -13,11 +13,10 @@ attendre "docker exec neo4j cypher-shell -u neo4j -p MotDePasse123 'RETURN 1'"
 CS="docker exec -i neo4j cypher-shell -u neo4j -p MotDePasse123 --format plain"
 bloc "Version"; echo "CALL dbms.components() YIELD name, versions, edition RETURN *;" | $CS
 bloc "Chargement du jeu de données (script du cours)"
-[ -d tp_levelDB_IND500 ] || git clone -q --depth 1 https://github.com/rodrigueNTprojects/tp_levelDB_IND500.git
-[ -d Neo4j_projet ] || git clone -q --depth 1 https://github.com/rodrigueNTprojects/Neo4j_projet.git
-cp tp_levelDB_IND500/data/*.csv import/
-(cd import && python3 ../Neo4j_projet/clean_csv.py)
-time (sed -f corriger_chargement.sed Neo4j_projet/script_chargement.cypher | $CS 2>&1 | tail -20)
+[ -d leveldb-tp ] || git clone -q --depth 1 https://github.com/rodNTprojects/leveldb-tp.git
+[ -d Neo4j_projet ] || git clone -q --depth 1 https://github.com/rodNTprojects/Neo4j_projet.git
+cp leveldb-tp/data/*.csv import/
+time (sed 's/^:auto //' Neo4j_projet/script_chargement.cypher | $CS 2>&1 | tail -20)
 echo "MATCH (n) RETURN labels(n)[0] AS etiquette, count(*) AS nb ORDER BY nb DESC;" | $CS
 echo "MATCH ()-[r]->() RETURN type(r) AS relation, count(*) AS nb ORDER BY nb DESC;" | $CS
 bloc "7-1 7.1.2 Modèle de graphes vs modèle relationnel"

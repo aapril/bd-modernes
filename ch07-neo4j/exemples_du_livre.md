@@ -142,12 +142,10 @@ message
 > Le graphe de commerce électronique de l’étude de cas TechMarket est chargé à partir des fichiers CSV du jeu de données public Olist. Ces fichiers et le script de chargement se trouvent dans deux dépôts du cours. Copiez les fichiers CSV dans le dossier import, puis corrigez le fichier order_reviews.c…
 
 ```
-% git clone https://github.com/rodrigueNTprojects/tp_levelDB_IND500.git
-% git clone https://github.com/rodrigueNTprojects/Neo4j_projet.git
-% cp tp_levelDB_IND500/data/*.csv import/
-% (cd import && python3 ../Neo4j_projet/clean_csv.py)
-% sed -f corriger_chargement.sed \
-      Neo4j_projet/script_chargement.cypher \
+% git clone https://github.com/rodNTprojects/leveldb-tp.git
+% git clone https://github.com/rodNTprojects/Neo4j_projet.git
+% cp leveldb-tp/data/*.csv import/
+% sed 's/^:auto //' Neo4j_projet/script_chargement.cypher \
     | docker exec -i neo4j cypher-shell -u neo4j -p MotDePasse123
 ```
 

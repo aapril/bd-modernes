@@ -16,6 +16,7 @@ target/
 ch07-neo4j/import/*.csv
 ch07-neo4j/tp_levelDB_IND500/
 ch07-neo4j/Neo4j_projet/
+ch07-neo4j/leveldb-tp/
 
 # Système
 .DS_Store

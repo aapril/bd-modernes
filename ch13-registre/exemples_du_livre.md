@@ -199,8 +199,8 @@ print(verifier())          # True
 
 ```
 # Cloner le repo avec le code pré-écrit
-git clone https://github.com/rodrigueNTprojects/tp_levelDB_IND500.git
-cd tp_levelDB_IND500
+git clone https://github.com/rodNTprojects/leveldb-tp.git
+cd leveldb-tp
 
 # Installer dépendances
 go mod download
@@ -556,7 +556,7 @@ data/*.csv.
 
 ```
 # Cloner le projet
-git clone https://github.com/rodrigueNTprojects/couchdb-tp.git
+git clone https://github.com/rodNTprojects/couchdb-tp.git
 cd couchdb-tp
 
 # Télécharger les dépendances Go
