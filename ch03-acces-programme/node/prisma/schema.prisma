@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+model Membre {
+  numero       Int           @id @map("numéro_membre")
+  nomFamille   String        @map("nom_famille")
+  prenom       String        @map("prénom")
+  reservations Reservation[]
+  @@map("membres")
+}
+model Reservation {
+  numero     Int      @id @map("numéro_réservation")
+  membreId   Int      @map("numéro_membre")
+  debut      DateTime @map("temps_de_début") @db.Timestamp(6)
+  demiHeures Int      @map("emplacement")
+  membre     Membre   @relation(fields: [membreId], references: [numero])
+  @@map("réservations")
+}
