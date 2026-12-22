@@ -43,7 +43,7 @@ Résultat attendu :
   4044
 (1 row)
 ```
-Le script verifier.sh du dossier, lancé avec la commande ./verifier.sh, exécute ensuite les requêtes des figures du chapitre et compare chaque résultat à celui du livre ; il doit afficher « 39 vérifications réussies, 0 écarts ». Pour pgAdmin, ouvrez http://localhost:5050, connectez-vous avec etudiant@exemple.com et MotDePasse123, puis enregistrez un serveur dont l’hôte est postgres (le nom du service), l’utilisateur postgres et le mot de passe MotDePasse123.
+Le script verifier.sh du dossier, lancé avec la commande ./verifier.sh, exécute ensuite les requêtes des figures du chapitre et compare chaque résultat à celui du livre ; il doit afficher « 41 vérifications réussies, 0 écarts ». Pour pgAdmin, ouvrez http://localhost:5050, connectez-vous avec etudiant@exemple.com et MotDePasse123, puis enregistrez un serveur dont l’hôte est postgres (le nom du service), l’utilisateur postgres et le mot de passe MotDePasse123.
 
 ## 5. Charger les données
 
