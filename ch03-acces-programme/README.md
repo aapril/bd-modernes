@@ -62,6 +62,15 @@ python python/demo_active_record.py
 | 3.10 | sql/importation.sql (base vide contenant schema.sql) |
 | 3.12 | sql/declencheur_essai.sql (schema.sql et declencheur.sql) |
 
+### Node, Spring Data et Testcontainers
+
+| Section | Dossier | Commande |
+| --- | --- | --- |
+| 3.3.5 | java-spring | mvn spring-boot:run |
+| 3.7.2 | node | npx prisma generate && npx tsx src/demo_prisma.ts |
+| 3.8 | node (Redis et MongoDB démarrés) | node demo_graphql.js |
+| 3.9.6 | java-tests (Docker requis) | mvn test |
+
 ## 5. Charger les données
 
 Les fichiers de la section 3.10 et de l’étude de cas sont dans le dossier donnees : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, personnes_utf8.xml et nouveaux.csv (exercice 3.6). Le fichier compose.yaml du chapitre 2 rend ce dossier visible dans le conteneur pg-club sous le chemin /donnees ; c’est ce chemin qu’utilisent les commandes COPY et pg_read_file du chapitre.
