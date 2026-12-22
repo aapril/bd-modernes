@@ -76,6 +76,7 @@ RETURN DISTINCT fof.name;
 % docker run -d --name neo4j \
       -p 7474:7474 -p 7687:7687 \
       -e NEO4J_AUTH=neo4j/MotDePasse123 \
+      -e NEO4J_server_memory_heap_max__size=2G \
       neo4j:2026-community
 ```
 
@@ -170,7 +171,7 @@ message
 
 ```
 // Contrainte d'unicité
-CREATE CONSTRAINT customer_id_unique 
+CREATE CONSTRAINT customer_id_unique IF NOT EXISTS
 FOR (c:Customer) REQUIRE c.customer_id IS UNIQUE;
 // Contrainte d'existence (édition Enterprise)
 CREATE CONSTRAINT customer_email_exists 
@@ -184,12 +185,13 @@ FOR (c:Customer) REQUIRE c.email IS :: STRING;
 
 ```
 // Index simple
-CREATE INDEX customer_city_index 
+CREATE INDEX customer_city_index IF NOT EXISTS
 FOR (c:Customer) ON (c.city);
 // Index composite
 CREATE INDEX customer_location_index 
 FOR (c:Customer) ON (c.city, c.state);
 // Index de texte intégral et recherche
+// (exemple générique : les produits d'Olist n'ont ni nom ni description)
 CREATE FULLTEXT INDEX product_text
 FOR (p:Product) ON EACH [p.name, p.description];
 CALL db.index.fulltext.queryNodes('product_text',
@@ -234,7 +236,7 @@ RETURN c.customer_id, c.customer_unique_id;
 ```
 // Cypher : Pattern visuel intuitif
 MATCH (c:Customer)-[:PLACED]->(o:Order)
-RETURN c.customer_id, o.order_id;
+RETURN c.customer_unique_id, o.order_id;
 ```
 
 
@@ -246,7 +248,7 @@ RETURN c.customer_id, o.order_id;
 // Retourne TOUS les clients, même ceux sans commande
 MATCH (c:Customer)
 OPTIONAL MATCH (c)-[:PLACED]->(o:Order)
-RETURN c.customer_id, COUNT(o) as order_count;
+RETURN c.customer_unique_id, COUNT(o) as order_count;
 ```
 
 
@@ -319,7 +321,7 @@ MATCH (c:Customer)-[:PLACED]->(o:Order)
 WHERE c.state IN ['SP', 'RJ']
   AND o.purchase_timestamp >= datetime('2018-01-01')
   AND o.status = 'delivered'
-RETURN c.customer_id, COUNT(o) AS delivered_orders;
+RETURN c.customer_unique_id, COUNT(o) AS delivered_orders;
 ```
 
 
@@ -334,7 +336,7 @@ MATCH (c:Customer)-[:PLACED]->(:Order)
 WHERE NOT EXISTS {
   (c)-[:WROTE]->(:Review)-[:ABOUT]->(p)
 }
-RETURN DISTINCT c.customer_id AS customers_without_reviews;
+RETURN DISTINCT c.customer_unique_id AS customers_without_reviews;
 
 ```
 
@@ -347,13 +349,14 @@ RETURN DISTINCT c.customer_id AS customers_without_reviews;
 // Statistiques d'achat de chaque client
 MATCH (c:Customer)-[:PLACED]->(o:Order)
       -[:CONTAINS]->(oi:OrderItem)
-RETURN c.customer_id,
-       c.city,
+RETURN c.customer_unique_id AS client,
        COUNT(DISTINCT o) AS order_count,
        COUNT(oi) AS item_count,
        SUM(oi.price) AS total_spent,
        AVG(oi.price) AS avg_item_price,
-       MAX(o.purchase_timestamp) AS last_order_date;
+       MAX(o.purchase_timestamp) AS last_order_date
+ORDER BY order_count DESC
+LIMIT 10;
 ```
 
 > Signification
@@ -402,7 +405,7 @@ MATCH (c:Customer)-[:PLACED]->(o:Order)
       -[:CONTAINS]->(oi:OrderItem)
       -[:OF_PRODUCT]->(p:Product)
       -[:BELONGS_TO]->(cat:Category)
-RETURN c.customer_id,
+RETURN c.customer_unique_id,
        COLLECT(DISTINCT cat.name) AS purchased_categories,
        COLLECT({
            order_id: o.order_id,
@@ -467,7 +470,7 @@ RETURN DISTINCT n.city
 > Combine plusieurs requêtes
 
 ```
-MATCH (n) RETURN n UNION MATCH (m) RETURN m
+MATCH (c:Customer) RETURN c.city AS ville UNION MATCH (s:Seller) RETURN s.city AS ville
 ```
 
 > Combine avec doublons

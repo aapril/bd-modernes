@@ -311,8 +311,7 @@ MATCH (pa)-[:BELONGS_TO]->(cat:Category)
 WITH c, achetes, collect(DISTINCT cat) AS categories
 // Étape 3 : pour chaque catégorie, les 3 produits les plus vendus non encore achetés
 UNWIND categories AS cat
-CALL {
-WITH cat, achetes
+CALL (cat, achetes) {
 MATCH (rec:Product)-[:BELONGS_TO]->(cat)
 WHERE NOT rec IN achetes
 MATCH (oi:OrderItem)-[:OF_PRODUCT]->(rec)
@@ -341,8 +340,7 @@ WITH p1, count(oi) AS ventes, avg(oi.price) AS prix1
 ORDER BY ventes DESC
 LIMIT 10
 // 2. Pour chacun, les 2 produits les plus souvent achetés dans la même commande
-CALL {
-WITH p1
+CALL (p1) {
 MATCH (p1)<-[:OF_PRODUCT]-(:OrderItem)<-[:CONTAINS]-(o:Order)
 -[:CONTAINS]->(:OrderItem)-[:OF_PRODUCT]->(p2:Product)
 WHERE p2 <> p1
@@ -352,8 +350,7 @@ LIMIT 2
 RETURN p2, achats_ensemble
 }
 // 3. Prix moyen du produit complémentaire (sur toutes ses ventes)
-CALL {
-WITH p2
+CALL (p2) {
 MATCH (oi2:OrderItem)-[:OF_PRODUCT]->(p2)
 RETURN avg(oi2.price) AS prix2
 }
@@ -438,7 +435,7 @@ ORDER BY category_count DESC;
 // (dénormalisation, calculée une seule fois)
 MATCH (s:Seller)-[:SOLD]->()-[:OF_PRODUCT]->()-[:BELONGS_TO]->(cat:Category)
 WITH DISTINCT s, cat
-CALL { WITH s, cat MERGE (s)-[:SELLS_IN]->(cat) } IN TRANSACTIONS OF 1000 ROWS;
+CALL (s, cat) { MERGE (s)-[:SELLS_IN]->(cat) } IN TRANSACTIONS OF 1000 ROWS;
 PROFILE
 MATCH (s:Seller)
 WITH s, COUNT { (s)-[:SELLS_IN]->() } AS category_count
