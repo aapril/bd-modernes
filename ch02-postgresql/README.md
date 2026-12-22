@@ -6,7 +6,7 @@
 - le dépôt compagnon du livre, cloné ou téléchargé sur votre poste,
 - un navigateur Web, pour l’outil graphique pgAdmin 4.
 
-Les requêtes du chapitre ont été vérifiées avec PostgreSQL 16.15 ; le dépôt utilise l’image postgres:18, la version la plus récente, et l’image dpage/pgadmin4.
+Les requêtes du chapitre ont été vérifiées avec PostgreSQL 18 ; le dépôt utilise les images postgres:18 et dpage/pgadmin4.
 
 ## 2. Installer
 
@@ -43,7 +43,7 @@ Résultat attendu :
   4044
 (1 row)
 ```
-Le script verifier.sh du dossier exécute ensuite les requêtes des figures du chapitre et compare chaque résultat à celui du livre ; il doit afficher « 26 vérifications réussies, 0 écarts ». Pour pgAdmin, ouvrez http://localhost:5050, connectez-vous avec etudiant@exemple.com et MotDePasse123, puis enregistrez un serveur dont l’hôte est postgres (le nom du service), l’utilisateur postgres et le mot de passe MotDePasse123.
+Le script verifier.sh du dossier, lancé avec la commande ./verifier.sh, exécute ensuite les requêtes des figures du chapitre et compare chaque résultat à celui du livre ; il doit afficher « 26 vérifications réussies, 0 écarts ». Pour pgAdmin, ouvrez http://localhost:5050, connectez-vous avec etudiant@exemple.com et MotDePasse123, puis enregistrez un serveur dont l’hôte est postgres (le nom du service), l’utilisateur postgres et le mot de passe MotDePasse123.
 
 ## 5. Charger les données
 
