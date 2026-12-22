@@ -14,12 +14,33 @@ Sans Git, téléchargez l’archive ZIP à partir de la page du dépôt (bouton 
 
 ## Prérequis communs
 
-- **Docker Desktop** (Windows 10 ou 11 avec WSL 2, macOS 13 ou plus récent, puces Intel ou Apple) ou Docker Engine avec le module compose sous Linux. Réservez-lui au moins 4 Go de mémoire (8 Go pour les chapitres 7 et 12).
+- **Docker Desktop** (Windows 10 ou 11 avec WSL 2, une version de macOS encore prise en charge par Docker, soit la version courante ou l’une des deux précédentes, puces Intel ou Apple) ou Docker Engine avec le module compose sous Linux. Réservez-lui au moins 4 Go de mémoire, sur un ordinateur qui en compte au moins 8.
 - **Git**, pour cloner ce dépôt et ceux des travaux pratiques.
 - **Python 3.12** pour les chapitres 3, 4, 8, 10, 11 et 13 (3.12 plutôt que 3.13 : plyvel, au chapitre 13, n’est offert précompilé que pour 3.12 sous Linux).
 - **Un JDK 21 et Maven 3.9** pour les chapitres 3, 9 (JDK 17) et 12.
 - **Node.js 22 LTS** pour les chapitres 3 et 5.
+- **uv**, le gestionnaire de paquets recommandé par Dagster, pour le chapitre 10.
+- **Go 1.22 ou plus récent** pour les travaux pratiques du chapitre 13 (sections 13.10 et 13.11).
 - Sous Windows, les scripts `verifier.sh` s’exécutent dans un terminal Ubuntu sous WSL 2 ou dans Git Bash.
+
+## Synthèse des prérequis par chapitre
+
+| Chapitre | Sujet | À installer |
+|---|---|---|
+| 2 | PostgreSQL | Docker |
+| 3 | Accès par programme | serveur du chapitre 2 ; JDK 21, Maven 3.9, Python 3.12, Node.js 22, pilote psqlODBC |
+| 4 | Redis | Docker ; serveur du chapitre 2 et Python 3.12 pour l’étude de cas |
+| 5 | MongoDB | Docker ; Node.js 22 pour l’exemple Mongoose |
+| 6 | TimescaleDB | Docker |
+| 7 | Neo4j | Docker ou Neo4j Desktop ; Git et fichiers CSV du jeu de données Olist |
+| 8 | Chroma | Python 3.12 ; environ 2 Go d’espace disque pour le modèle |
+| 9 | HBase | JDK 17 (ou 11), installation locale sans Docker ; curl et tar |
+| 10 | Dagster | Python 3.12, uv, Docker, serveur du chapitre 2 |
+| 11 | Lac de données | Docker, Python 3.12 ; serveur du chapitre 2 pour l’étude de cas ; compte AWS facultatif (Athena) |
+| 12 | Kafka | Docker, JDK 21, Maven 3.9 ; serveur du chapitre 2 pour un exemple |
+| 13 | Registres | Python 3.12, Docker, curl ; Go 1.22 pour les travaux pratiques ; LevelDB de Homebrew sous macOS |
+
+Les numéros de version indiquent le minimum recommandé, sauf pour Python au chapitre 13, où la version 3.12 est conseillée.
 
 ## Conventions
 
