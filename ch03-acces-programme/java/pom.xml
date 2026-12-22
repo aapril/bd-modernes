@@ -8,6 +8,7 @@
   <version>1.0</version>
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
+    <exec.mainClass>VerifierJdbc</exec.mainClass>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   <dependencies>
@@ -24,7 +25,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
         <configuration>
-          <mainClass>VerifierJdbc</mainClass>
+          <mainClass>${exec.mainClass}</mainClass>
         </configuration>
       </plugin>
     </plugins>

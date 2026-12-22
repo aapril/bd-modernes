@@ -42,6 +42,14 @@ Fichiers de données : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, p
 ```
 Le numéro de version exact du serveur peut différer. Pour Java, la commande `mvn -q compile` du dossier java doit se terminer sans erreur.
 
+### Démonstrations des sections 3.3.3 et 3.3.4
+
+Les deux programmes écrivent la réservation 9001 dans la base club, puis la suppriment :
+```
+(cd java && mvn -q compile exec:java -Dexec.mainClass=DemoDao)
+python python/demo_active_record.py
+```
+
 ## 5. Charger les données
 
 Les fichiers de la section 3.10 et de l’étude de cas sont dans le dossier donnees : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, personnes_utf8.xml et nouveaux.csv (exercice 3.6). Le fichier compose.yaml du chapitre 2 rend ce dossier visible dans le conteneur pg-club sous le chemin /donnees ; c’est ce chemin qu’utilisent les commandes COPY et pg_read_file du chapitre.
