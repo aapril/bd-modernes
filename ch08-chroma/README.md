@@ -2,7 +2,7 @@
 
 ## 1. Prérequis
 
-- Python 3.12 ou plus récent,
+- Python 3.12 à 3.14 (Chroma ne s’installe pas encore avec Python 3.15),
 - une connexion Internet, pour télécharger les modèles de plongement et interroger Données Québec (section 8.5),
 - environ 2 Go d’espace disque pour le modèle de sentence-transformers.
 
