@@ -1,0 +1,10 @@
+nom|premier_mot
+Terrain de Tennis 1|Terrain
+Terrain de Tennis 2|Terrain
+Terrain de Badminton|Terrain
+Table de PingPong|Table
+Salle de Massage 1|Salle
+Salle de Massage 2|Salle
+Terrain de Squash|Terrain
+Table de Snooker|Table
+Table de Billard|Table

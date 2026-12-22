@@ -626,7 +626,7 @@ WHERE nom
 LIKE '___________T______2';
 ```
 
-> Ces fonctions complètent une chaîne, à droite (RPAD) ou à gauche (LPAD), jusqu’à une longueur donnée avec le caractère choisi ; si la chaîne est plus longue, elle est tronquée, comme le montre la figure 2.36.
+> Ces fonctions complètent une chaîne, à droite (RPAD) ou à gauche (LPAD), jusqu’à une longueur donnée avec le caractère choisi ; si la chaîne est plus longue, elle est tronquée, comme le montre la figure 2.44.
 
 ```
 SELECT RPAD(nom,10,'+') 

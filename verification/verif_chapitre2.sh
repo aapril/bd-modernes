@@ -11,7 +11,7 @@ bloc() { echo; echo "===========================================================
 cd ch02-postgresql && docker compose down -v >/dev/null 2>&1; docker compose up -d
 attendre "docker exec pg-club psql -U postgres -d club -c 'select 1 from réservations limit 1'"
 bloc "Version"; docker exec pg-club psql -U postgres -c "select version();"
-bloc "Vérification des 26 figures du chapitre 2"; ./verifier.sh
+bloc "Vérification des 39 figures du chapitre 2"; ./verifier.sh
 bloc "Blocs des sections 2.2.2 à 2.2.5, dans une base vide (essai)"
 docker exec pg-club psql -U postgres -c "DROP DATABASE IF EXISTS essai" -c "CREATE DATABASE essai"
 docker exec -i pg-club psql -U postgres -d essai -e <<'FIN_SQL'

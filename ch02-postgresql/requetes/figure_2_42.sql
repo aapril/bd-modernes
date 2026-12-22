@@ -1,0 +1,1 @@
+SELECT DISTINCT numéro_membre FROM ((SELECT numéro_membre, numéro_activité FROM réservations WHERE temps_de_début <= '2023-09-01') EXCEPT (SELECT numéro_membre, numéro_activité FROM réservations WHERE temps_de_début > '2023-09-01')) AS anciennes;

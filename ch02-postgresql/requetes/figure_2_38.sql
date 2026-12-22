@@ -1,0 +1,1 @@
+SELECT m.numéro_membre, m.prénom, m.nom_famille FROM membres m WHERE NOT EXISTS (SELECT * FROM activités a WHERE NOT EXISTS (SELECT * FROM réservations r WHERE r.numéro_membre = m.numéro_membre AND r.numéro_activité = a.numéro_activité));

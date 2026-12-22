@@ -1,0 +1,10 @@
+nom|coût_pour_invités
+Terrain de Tennis 1|25
+Terrain de Tennis 2|25
+Terrain de Badminton|15.5
+Table de PingPong|5
+Salle de Massage 1|80
+Salle de Massage 2|80
+Terrain de Squash|17.5
+Table de Snooker|5
+Table de Billard|5

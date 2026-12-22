@@ -1,0 +1,7 @@
+numéro_membre|prénom|nom_famille
+0|INVITÉ|INVITÉ
+5|Gerald|Butters
+10|Charles|Owen
+11|David|Jones
+14|Jack|Smith
+24|Ramnaresh|Sarwin
