@@ -42,6 +42,15 @@ Fichiers de données : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, p
 ```
 Le numéro de version exact du serveur peut différer. Pour Java, la commande `mvn -q compile` du dossier java doit se terminer sans erreur.
 
+### Le cycle de vie d’une requête (section 3.1.2)
+
+```bash
+python python/demo_cycle.py
+```
+
+Montre une requête préparée, la lecture par blocs, les types et la valeur NULL,
+puis la reprise d’une transaction après un conflit (la table d’essai est supprimée à la fin).
+
 ### Démonstrations des sections 3.3.3 et 3.3.4
 
 Les deux programmes écrivent la réservation 9001 dans la base club, puis la suppriment :
@@ -50,7 +59,7 @@ Les deux programmes écrivent la réservation 9001 dans la base club, puis la su
 python python/demo_active_record.py
 ```
 
-### Autres démonstrations (figures 3.4 à 3.12)
+### Autres démonstrations
 
 | Section | Programme ou script |
 | --- | --- |
