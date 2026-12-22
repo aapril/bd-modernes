@@ -51,6 +51,19 @@ python python/demo_cycle.py
 Montre une requête préparée, la lecture par blocs, les types et la valeur NULL,
 puis la reprise d’une transaction après un conflit (la table d’essai est supprimée à la fin).
 
+### .NET (section 3.4.1) et accès asynchrone (section 3.6.1)
+
+```bash
+python python/demo_async.py
+docker run --rm -v "$PWD/dotnet":/app -w /app \
+  -e CLUB_DB="Host=host.docker.internal;Database=club;Username=postgres;Password=MotDePasse123" \
+  mcr.microsoft.com/dotnet/sdk:10.0 dotnet run
+```
+
+Avec le SDK .NET 10 installé, `cd dotnet && dotnet run` suffit. Ces programmes ne font que lire la base club.
+Sous Linux, ajoutez `--add-host=host.docker.internal:host-gateway` à la commande Docker.
+Sous Windows, psycopg asynchrone exige la boucle d’événements `SelectorEventLoop`.
+
 ### Démonstrations des sections 3.3.3 et 3.3.4
 
 Les deux programmes écrivent la réservation 9001 dans la base club, puis la suppriment :
