@@ -20,3 +20,6 @@ ch07-neo4j/leveldb-tp/
 
 # Système
 .DS_Store
+
+# Fichiers produits par les exemples
+ch11-lac-de-donnees/*.parquet

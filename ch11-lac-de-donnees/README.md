@@ -63,3 +63,14 @@ Lorsque vous aurez terminé les exemples du chapitre :
 ```
 docker compose down -v
 ```
+
+## Charger un fichier Parquet dans PostgreSQL (section 11.5.3)
+
+Le serveur PostgreSQL du chapitre 2 doit être démarré.
+
+```bash
+pip install -r requirements.txt
+python charger_parquet.py
+```
+
+La dernière ligne doit être (25, 1952, 1978, 7.067).

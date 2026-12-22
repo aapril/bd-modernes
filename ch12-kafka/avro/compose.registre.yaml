@@ -1,0 +1,19 @@
+# Ajoute un registre de schémas au courtier de ../compose.yaml
+# docker compose -f compose.yaml -f avro/compose.registre.yaml up -d
+services:
+  kafka:
+    ports:
+      - "8081:8081"
+  registre:
+    image: confluentinc/cp-schema-registry:8.3.1
+    container_name: registre
+    # même réseau que le courtier, pour que localhost:9092 le désigne
+    network_mode: "service:kafka"
+    depends_on:
+      - kafka
+    restart: on-failure
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: localhost
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://localhost:9092
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081

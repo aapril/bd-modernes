@@ -54,3 +54,16 @@ Lorsque vous aurez terminé les exemples du chapitre :
 docker compose down -v
 ```
 Le travail pratique se nettoie de la même façon avec son propre fichier docker-compose.yml (section 12.8.4).
+
+## Avro et registre de schémas (section 12.6.1)
+
+Depuis le dossier ch12-kafka :
+
+```bash
+pip install -r avro/requirements.txt
+python avro/demo_avro.py
+docker compose -f compose.yaml -f avro/compose.registre.yaml up -d
+python avro/demo_avro.py --registre
+```
+
+La première commande python n’a besoin d’aucun serveur. La seconde utilise le registre de schémas sur le port 8081 ; attendez qu’il réponde (curl http://localhost:8081/subjects) avant de la lancer.
