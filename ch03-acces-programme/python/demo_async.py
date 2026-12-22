@@ -32,4 +32,5 @@ async def main():
         print(f"en concurrence      : {time.perf_counter() - debut:.1f} s")
 
 
-asyncio.run(main())
+# SelectorEventLoop : exigée par psycopg sous Windows, valide partout
+asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)

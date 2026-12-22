@@ -62,7 +62,7 @@ docker run --rm -v "$PWD/dotnet":/app -w /app \
 
 Avec le SDK .NET 10 installé, `cd dotnet && dotnet run` suffit. Ces programmes ne font que lire la base club.
 Sous Linux, ajoutez `--add-host=host.docker.internal:host-gateway` à la commande Docker.
-Sous Windows, psycopg asynchrone exige la boucle d’événements `SelectorEventLoop`.
+Sous Windows, psycopg asynchrone exige la boucle d’événements `SelectorEventLoop` ; le programme la demande déjà.
 
 ### Démonstrations des sections 3.3.3 et 3.3.4
 
