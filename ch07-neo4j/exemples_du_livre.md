@@ -5,7 +5,7 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 
 ## 7.1.2 Modèle de graphes vs modèle relationnel
 
-> Schéma relationnel (SQL)
+> Schéma relationnel (SQL), à exécuter dans PostgreSQL et non dans Neo4j
 
 ```
 -- Table des utilisateurs
@@ -33,11 +33,13 @@ WHERE u1.name = 'Alice';
 > Graphe équivalent (Neo4j) :
 
 ```
-// Deux utilisateurs et leur amitié
+// Trois utilisateurs et deux amitiés
 CREATE (alice:User {name: 'Alice',
                     email: 'alice@email.com'}),
        (bob:User {name: 'Bob', email: 'bob@email.com'}),
-       (alice)-[:FRIEND {since: date('2024-01-15')}]->(bob);
+       (carla:User {name: 'Carla', email: 'carla@email.com'}),
+       (alice)-[:FRIEND {since: date('2024-01-15')}]->(bob),
+       (bob)-[:FRIEND {since: date('2024-03-02')}]->(carla);
 
 // Requête : les amis d'amis d'Alice
 MATCH (:User {name: 'Alice'})-[:FRIEND]->()
@@ -198,12 +200,26 @@ CALL db.index.fulltext.queryNodes('product_text',
                                   'casque sans fil')
 YIELD node, score
 RETURN node.name, score;
+// Créer la propriété location à partir de lat et de lng
+MATCH (g:Geolocation)
+SET g.location = point({latitude: g.lat, longitude: g.lng});
 // Index de points, pour les requêtes spatiales
 CREATE POINT INDEX geo_location
 FOR (g:Geolocation) ON (g.location);
 // Lister les contraintes et les index
 SHOW CONSTRAINTS;
 SHOW INDEXES;
+```
+
+> La requête suivante utilise l’index de points.
+
+```
+// Codes postaux à moins de 2 km du centre de São Paulo
+PROFILE
+MATCH (g:Geolocation)
+WHERE point.distance(g.location,
+        point({latitude: -23.5505, longitude: -46.6333})) < 2000
+RETURN count(g) AS codes_postaux;
 ```
 
 
@@ -259,7 +275,7 @@ RETURN c.customer_unique_id, COUNT(o) as order_count;
 ```
 // Produits achetés par un client : un chemin de trois
 // relations, de types PLACED, CONTAINS puis OF_PRODUCT
-MATCH (c:Customer {customer_id: 'CUST_001'})
+MATCH (c:Customer {customer_id: '8d4537e0c82f0e447a03e88a7113db2c'})
       -[:PLACED|CONTAINS|OF_PRODUCT*3]->(p:Product)
 RETURN DISTINCT p.product_id;
 ```
@@ -288,12 +304,13 @@ CREATE (c:Customer {
 ```
 // Une relation peut porter ses propres propriétés
 MATCH (c:Customer {customer_id: 'CUST_001'})
-MATCH (p:Product {product_id: 'PROD_001'})
-CREATE (c)-[:VIEWED {
+MATCH (p:Product {product_id: '1dc7685f4fdb9622d84ae2ec658d5bbf'})
+CREATE (c)-[v:VIEWED {
     date: datetime(),
     duration_s: 45,
     channel: 'mobile_app'
-}]->(p);
+}]->(p)
+RETURN type(v) AS relation, v.duration_s, v.channel;
 ```
 
 
@@ -304,7 +321,7 @@ CREATE (c)-[:VIEWED {
 ```
 // MATCH : trouve le client, ou ne retourne rien
 MATCH (c:Customer {customer_id: 'CUST_001'}) RETURN c;
-// CREATE : crée un nouveau nœud, même s'il en existe un
+// CREATE : crée un nouveau nœud, sauf si une contrainte l'interdit
 CREATE (c:Customer {customer_id: 'CUST_001'}) RETURN c;
 // MERGE : trouve le client ou le crée
 MERGE (c:Customer {customer_id: 'CUST_001'}) RETURN c;
@@ -559,7 +576,7 @@ FOREACH (x IN [1,2,3] | CREATE (:Node {val: x}))
 
 ```
 EXPLAIN
-MATCH (c:Customer {customer_id: 'CUST123'})
+MATCH (c:Customer {customer_id: '8d4537e0c82f0e447a03e88a7113db2c'})
       -[:PLACED]->(o:Order)
 RETURN c.customer_id, COUNT(o) AS order_count;
 ```
@@ -568,7 +585,7 @@ RETURN c.customer_id, COUNT(o) AS order_count;
 
 ```
 PROFILE
-MATCH (c:Customer {customer_id: 'CUST123'})
+MATCH (c:Customer {customer_id: '8d4537e0c82f0e447a03e88a7113db2c'})
       -[:PLACED]->(o:Order)-[:CONTAINS]->(oi:OrderItem)
 WHERE oi.price > 100
 RETURN c.customer_id,
@@ -593,6 +610,8 @@ initial.dbms.default_secondaries_count=0
 
 > Une fois la grappe formée, la topologie de chaque base se choisit en Cypher, dans la base system. La base suivante compte trois copies primaires et deux copies secondaires, ce qui demande au moins cinq serveurs :
 
+> Illustration (édition Enterprise et grappe requises) : ne s’exécute pas avec l’image Docker du livre.
+
 ```
 CREATE DATABASE ventes
 TOPOLOGY 3 PRIMARIES 2 SECONDARIES;
@@ -615,6 +634,8 @@ SHOW DATABASES;
 ## Les bases composites
 
 > Dans l’exemple suivant, la base composite ventes regroupe les bases des Amériques et de l’Europe, puis une requête parcourt ses deux constituants :
+
+> Illustration (édition Enterprise requise) : non vérifiée.
 
 ```
 CREATE COMPOSITE DATABASE ventes;

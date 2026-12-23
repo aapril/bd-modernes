@@ -5,7 +5,7 @@
 - Docker Desktop, démarré, ou Neo4j Desktop (section 7.3.2),
 - les fichiers CSV du jeu de données de commerce électronique (section 7.3.5).
 
-Le dépôt utilise l’image neo4j:2026-community et la bibliothèque APOC. Les requêtes Cypher du chapitre suivent la documentation de Neo4j 2026 ; le script verifier.sh du dossier permet de les contrôler sur votre poste.
+Le dépôt utilise l’image neo4j:2026-community et la bibliothèque APOC. Les requêtes Cypher du chapitre ont été vérifiées avec Neo4j 2026.11.0, édition Community. Le script verification/verif_chapitre7.sh du dépôt permet de les exécuter de nouveau sur votre poste.
 
 ## 2. Installer
 

@@ -19,36 +19,16 @@ cp leveldb-tp/data/*.csv import/
 time (sed 's/^:auto //' Neo4j_projet/script_chargement.cypher | $CS 2>&1 | tail -20)
 echo "MATCH (n) RETURN labels(n)[0] AS etiquette, count(*) AS nb ORDER BY nb DESC;" | $CS
 echo "MATCH ()-[r]->() RETURN type(r) AS relation, count(*) AS nb ORDER BY nb DESC;" | $CS
-bloc "7-1 7.1.2 Modèle de graphes vs modèle relationnel"
-$CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
--- Table des utilisateurs
-CREATE TABLE users (
-    id INT PRIMARY KEY,
-    name VARCHAR(100),
-    email VARCHAR(100)
-);
--- Table des relations d'amitié
-CREATE TABLE friendships (
-    id INT PRIMARY KEY,
-    user1_id INT REFERENCES users(id),
-    user2_id INT REFERENCES users(id),
-    created_date DATE
-);
--- Requête : Trouver les amis d'amis (3 jointures)
-SELECT DISTINCT u3.name 
-FROM users u1
-JOIN friendships f1 ON u1.id = f1.user1_id
-JOIN friendships f2 ON f1.user2_id = f2.user1_id  
-JOIN users u3 ON f2.user2_id = u3.id
-WHERE u1.name = 'Alice';
-FIN_CY
+echo "7.1.2 : le schéma SQL s'exécute dans PostgreSQL et n'est pas envoyé à Neo4j."
 bloc "7-2 7.1.2 Modèle de graphes vs modèle relationnel"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
-// Deux utilisateurs et leur amitié
+// Trois utilisateurs et deux amitiés
 CREATE (alice:User {name: 'Alice',
                     email: 'alice@email.com'}),
        (bob:User {name: 'Bob', email: 'bob@email.com'}),
-       (alice)-[:FRIEND {since: date('2024-01-15')}]->(bob);
+       (carla:User {name: 'Carla', email: 'carla@email.com'}),
+       (alice)-[:FRIEND {since: date('2024-01-15')}]->(bob),
+       (bob)-[:FRIEND {since: date('2024-03-02')}]->(carla);
 
 // Requête : les amis d'amis d'Alice
 MATCH (:User {name: 'Alice'})-[:FRIEND]->()
@@ -98,12 +78,22 @@ CALL db.index.fulltext.queryNodes('product_text',
                                   'casque sans fil')
 YIELD node, score
 RETURN node.name, score;
+// Créer la propriété location à partir de lat et de lng
+MATCH (g:Geolocation)
+SET g.location = point({latitude: g.lat, longitude: g.lng});
 // Index de points, pour les requêtes spatiales
 CREATE POINT INDEX geo_location
 FOR (g:Geolocation) ON (g.location);
 // Lister les contraintes et les index
 SHOW CONSTRAINTS;
 SHOW INDEXES;
+CALL db.awaitIndexes(300);
+// Codes postaux à moins de 2 km du centre de São Paulo
+PROFILE
+MATCH (g:Geolocation)
+WHERE point.distance(g.location,
+        point({latitude: -23.5505, longitude: -46.6333})) < 2000
+RETURN count(g) AS codes_postaux;
 FIN_CY
 bloc "7-6 Trouver tous les nœuds d’une étiquette"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
@@ -134,7 +124,7 @@ bloc "7-10 Motifs de longueur variable"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
 // Produits achetés par un client : un chemin de trois
 // relations, de types PLACED, CONTAINS puis OF_PRODUCT
-MATCH (c:Customer {customer_id: 'CUST_001'})
+MATCH (c:Customer {customer_id: '8d4537e0c82f0e447a03e88a7113db2c'})
       -[:PLACED|CONTAINS|OF_PRODUCT*3]->(p:Product)
 RETURN DISTINCT p.product_id;
 FIN_CY
@@ -153,18 +143,19 @@ bloc "7-12 Créer des relations qui portent des propriétés"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
 // Une relation peut porter ses propres propriétés
 MATCH (c:Customer {customer_id: 'CUST_001'})
-MATCH (p:Product {product_id: 'PROD_001'})
-CREATE (c)-[:VIEWED {
+MATCH (p:Product {product_id: '1dc7685f4fdb9622d84ae2ec658d5bbf'})
+CREATE (c)-[v:VIEWED {
     date: datetime(),
     duration_s: 45,
     channel: 'mobile_app'
-}]->(p);
+}]->(p)
+RETURN type(v) AS relation, v.duration_s, v.channel;
 FIN_CY
 bloc "7-13 Différence entre CREATE, MATCH et MERGE"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
 // MATCH : trouve le client, ou ne retourne rien
 MATCH (c:Customer {customer_id: 'CUST_001'}) RETURN c;
-// CREATE : crée un nouveau nœud, même s'il en existe un
+// CREATE : crée un nouveau nœud, sauf si une contrainte l'interdit
 CREATE (c:Customer {customer_id: 'CUST_001'}) RETURN c;
 // MERGE : trouve le client ou le crée
 MERGE (c:Customer {customer_id: 'CUST_001'}) RETURN c;
@@ -262,14 +253,14 @@ FIN_CY
 bloc "7-28 Les outils d’analyse des requêtes"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
 EXPLAIN
-MATCH (c:Customer {customer_id: 'CUST123'})
+MATCH (c:Customer {customer_id: '8d4537e0c82f0e447a03e88a7113db2c'})
       -[:PLACED]->(o:Order)
 RETURN c.customer_id, COUNT(o) AS order_count;
 FIN_CY
 bloc "7-29 Les outils d’analyse des requêtes"
 $CS <<'FIN_CY' 2>&1 | awk 'NR<=40; END {if (NR>40) print "... (" NR " lignes au total)"}'
 PROFILE
-MATCH (c:Customer {customer_id: 'CUST123'})
+MATCH (c:Customer {customer_id: '8d4537e0c82f0e447a03e88a7113db2c'})
       -[:PLACED]->(o:Order)-[:CONTAINS]->(oi:OrderItem)
 WHERE oi.price > 100
 RETURN c.customer_id,
