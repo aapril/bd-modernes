@@ -6,7 +6,7 @@
 - une connexion Internet, pour télécharger les modèles de plongement et interroger Données Québec (section 8.5),
 - environ 2 Go d’espace disque pour le modèle de sentence-transformers.
 
-Les exemples ont été vérifiés avec Python 3.13 et Chroma 1.5.9 ; les programmes des figures 8.4 et 8.5 ont aussi été exécutés sur macOS.
+Les exemples ont été vérifiés avec Chroma 1.5.9 et Python 3.12 ou 3.13 ; ceux de la section 8.4 et les programmes des figures 8.13 et 8.14 ont été exécutés sur macOS.
 
 ## 2. Installer
 
@@ -39,15 +39,16 @@ Résultat attendu :
 
 ## 5. Charger les données
 
-Les données de la section 8.4 sont créées par le code du chapitre. L’étude de cas de la section 8.5 interroge l’API de Données Québec ; les programmes des figures 8.4 et 8.5 sont dans le dossier du dépôt :
+Les données de la section 8.4 sont créées par le code du chapitre. L’étude de cas de la section 8.5 interroge l’API de Données Québec ; les programmes des figures 8.13 et 8.14 sont dans le dossier du dépôt :
 ```
-python figure_8_4.py
-python figure_8_5.py
+python figure_8_13.py
+python figure_8_14.py
 ```
 
 ## 6. En cas de problème
 
 - **le premier lancement est long** : Chroma et sentence-transformers téléchargent leurs modèles ; les lancements suivants les réutilisent,
+- **un avertissement mentionne des requêtes non authentifiées au Hugging Face Hub** : il est sans conséquence ici, et aucun jeton HF_TOKEN n’est nécessaire,
 - **les résultats de la section 8.5 diffèrent du livre** : le catalogue de Données Québec change avec le temps ; seules la forme et la pertinence des réponses sont comparables,
 - **pip échoue sur onnxruntime ou torch** : utilisez une version de Python prise en charge par ces bibliothèques, par exemple 3.12.
 

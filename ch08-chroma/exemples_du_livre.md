@@ -31,11 +31,11 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 1.5.9
 ```
 
-> Les données de la section 8.4 sont créées par le code du chapitre. L’étude de cas de la section 8.5 interroge l’API de Données Québec ; les programmes des figures 8.4 et 8.5 sont dans le dossier du dépôt :
+> Les données de la section 8.4 sont créées par le code du chapitre. L’étude de cas de la section 8.5 interroge l’API de Données Québec ; les programmes des figures 8.13 et 8.14 sont dans le dossier du dépôt :
 
 ```
-% python figure_8_4.py
-% python figure_8_5.py
+% python figure_8_13.py
+% python figure_8_14.py
 ```
 
 > Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
@@ -141,7 +141,7 @@ collection.get(
 )
 ```
 
-> La fonction update met à jour des éléments existants. Si un identifiant n’existe pas dans la collection, Chroma consigne une erreur dans son journal et ignore cet élément, sans lever d’exception.
+> La fonction update met à jour des éléments existants. Si un identifiant n’existe pas dans la collection, Chroma ignore cet élément sans lever d’exception ; avec la version 1.5.9 utilisée ici, aucun message ne le signale non plus. Vérifiez donc le résultat avec get ou count.
 
 ```
 collection.update(

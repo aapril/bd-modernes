@@ -11,5 +11,7 @@ cd bd-modernes/verification
 
 Un seul chapitre : `./verif_chapitre7.sh`. Les résultats sont écrits dans `resultats_chapitreN.txt`. Le chapitre 9 (HBase) a son propre script dans `ch09-hbase`.
 
+Le chapitre 8 (Chroma) se vérifie sans Docker avec `./verif_chapitre8.sh`, avec Python 3.12 à 3.14.
+
 Le corrigé des défis Neo4j : `./verif_annexe_a3.sh`, qui écrit `resultats_annexe_a3.txt`.
 Les conteneurs sont arrêtés après chaque chapitre ; `docker compose down -v` dans chaque dossier les supprime ensuite.
