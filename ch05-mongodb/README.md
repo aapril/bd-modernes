@@ -26,7 +26,7 @@ docker run -d --name mongo -p 27017:27017 mongo:9.0
 - **macOS** : Homebrew, à partir du dépôt mongodb/brew (`brew install mongodb-community`),
 - **Windows et Linux** : les installateurs de la page de téléchargement de mongodb.com, qui proposent aussi mongosh séparément.
 
-L’outil graphique MongoDB Compass se connecte au serveur avec l’adresse mongodb://localhost:27017 (figure 5.2).
+L’outil graphique MongoDB Compass se connecte au serveur avec l’adresse mongodb://localhost:27017 (figure 5.9).
 
 ## 4. Vérifier l’installation
 
