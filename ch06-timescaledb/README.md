@@ -3,9 +3,10 @@
 ## 1. Prérequis
 
 - Docker Desktop, démarré,
-- aucun client psql n’est nécessaire sur le poste : celui du conteneur suffit.
+- aucun client psql n’est nécessaire sur le poste : celui du conteneur suffit,
+- sous Windows, tapez les commandes de ce chapitre dans un terminal Ubuntu sous WSL 2 : PowerShell n’accepte ni la redirection « < » ni la barre oblique inverse en fin de ligne.
 
-Les commandes du chapitre ont été vérifiées avec PostgreSQL 16 et TimescaleDB 2.23 ; le dépôt utilise l’image timescale/timescaledb-ha:pg18, qui contient TimescaleDB 2.30 et la boîte à outils TimescaleDB Toolkit.
+Les commandes du chapitre ont été vérifiées avec PostgreSQL 18 et TimescaleDB 2.32, fournis par l’image timescale/timescaledb-ha:pg18, qui contient aussi la boîte à outils TimescaleDB Toolkit.
 
 ## 2. Installer
 
@@ -17,7 +18,7 @@ docker exec -it timescaledb psql -U postgres -d bourse
 ```
 Sans le dépôt, démarrez le conteneur, puis créez vous-même la base et les extensions :
 ```
-docker run -d --name timescaledb -p 5433:5432 \
+docker run -d --name timescaledb -p 127.0.0.1:5433:5432 \
       -e POSTGRES_PASSWORD=MotDePasse123 \
       timescale/timescaledb-ha:pg18
 docker exec -it timescaledb psql -U postgres
@@ -46,7 +47,7 @@ Résultat attendu :
 ```
  extversion
 ------------
- 2.30.0
+ 2.32.3
 (1 row)
 ```
 Le numéro de version peut être plus récent.

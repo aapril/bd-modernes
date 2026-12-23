@@ -16,7 +16,7 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 > Sans le dépôt, démarrez le conteneur, puis créez vous-même la base et les extensions :
 
 ```
-% docker run -d --name timescaledb -p 5433:5432 \
+% docker run -d --name timescaledb -p 127.0.0.1:5433:5432 \
       -e POSTGRES_PASSWORD=MotDePasse123 \
       timescale/timescaledb-ha:pg18
 % docker exec -it timescaledb psql -U postgres
@@ -38,7 +38,7 @@ bourse=# CREATE EXTENSION IF NOT EXISTS timescaledb_toolkit;
 ```
  extversion
 ------------
- 2.30.0
+ 2.32.3
 (1 row)
 ```
 

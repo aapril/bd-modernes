@@ -6,11 +6,10 @@ CREATE TABLE cours (
     symbole  text          NOT NULL,
     prix     numeric(10,2) NOT NULL,
     volume   integer
-) WITH (tsdb.hypertable,
-        tsdb.partition_column = 'moment',
-        tsdb.chunk_interval   = '1 day',
-        tsdb.segmentby        = 'symbole',
-        tsdb.orderby          = 'moment DESC');
+);
+SELECT create_hypertable('cours',
+       by_range('moment', INTERVAL '1 day'));
+CREATE INDEX ON cours (symbole, moment DESC);
 INSERT INTO cours (moment, symbole, prix, volume)
 SELECT t, s,
        round((100 + 10 * sin(extract(epoch FROM t) / 86400)
