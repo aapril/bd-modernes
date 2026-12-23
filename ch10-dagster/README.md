@@ -6,7 +6,7 @@
 - Docker Desktop, pour le serveur PostgreSQL du chapitre 2 et, à la section 10.5.2, pour Citus,
 - un éditeur de code, par exemple Visual Studio Code.
 
-Les commandes ont été vérifiées avec Dagster 1.13.30 (novembre 2026).
+Les commandes ont été vérifiées avec Dagster 1.13.35 (décembre 2026).
 
 ## 2. Installer
 
@@ -32,7 +32,7 @@ dg check defs
 ```
 Résultat attendu :
 ```
-dg, version 1.13.30
+dg, version 1.13.35
 All component YAML validated successfully.
 All definitions loaded successfully.
 ```
@@ -45,6 +45,10 @@ Les exemples utilisent le fichier vins.csv du chapitre 3 et la base club du chap
 mkdir -p data
 cp ../bd-modernes/ch03-acces-programme/donnees/vins.csv data/
 docker compose -f ../bd-modernes/ch02-postgresql/compose.yaml up -d
+```
+Créez aussi, à la racine du projet, un fichier .env (à ne jamais versionner dans Git) :
+```
+DATABASE_URL=postgresql+psycopg://postgres:MotDePasse123@localhost:5432/club
 ```
 
 ## 5. En cas de problème
@@ -59,4 +63,11 @@ Lorsque vous aurez terminé les exemples du chapitre :
 ```
 # Ctrl+C arrête dg dev
 rm -rf data/reservations     # résultats des partitions
+```
+
+## 7. Vérification automatique
+
+Le script verifier_chapitre10.sh exécute les exemples du chapitre et les exercices 10.4 à 10.6, puis écrit leurs résultats dans le fichier resultats_chapitre10.txt. Il travaille dans le dossier ~/essai_ch10 et dans des conteneurs d’essai, sans toucher à pg-club. Docker Desktop doit être démarré :
+```
+bash verifier_chapitre10.sh
 ```

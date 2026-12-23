@@ -25,6 +25,17 @@ CREATE TABLE réservations_défaut PARTITION OF réservations_p
     DEFAULT;
 ```
 
+> Copions les réservations dans la table partitionnée, comptons les lignes de chaque partition, puis demandons le plan d’une requête portant sur septembre :
+
+```
+INSERT INTO réservations_p SELECT * FROM réservations;
+SELECT tableoid::regclass AS partition, COUNT(*) AS lignes
+FROM réservations_p GROUP BY 1 ORDER BY 1;
+EXPLAIN (COSTS OFF)
+SELECT COUNT(*) FROM réservations_p
+WHERE temps_de_début >= '2023-09-01' AND temps_de_début < '2023-10-01';
+```
+
 > La clé primaire doit inclure la clé de partitionnement, parce que PostgreSQL ne vérifie l’unicité qu’à l’intérieur de chaque partition. Une requête qui filtre sur temps_de_début ne lit que les partitions concernées : c’est l’élagage des partitions (partition pruning), visible avec EXPLAIN. L’archiva…
 
 ```
@@ -54,6 +65,22 @@ CREATE EXTENSION IF NOT EXISTS citus;
 SELECT create_distributed_table('réservations', 'numéro_membre');
 SELECT create_distributed_table('membres',      'numéro_membre');
 SELECT create_reference_table('activités');
+```
+
+> La requête suivante vérifie la répartition des trois tables :
+
+```
+SELECT table_name, citus_table_type, distribution_column, shard_count
+FROM citus_tables ORDER BY 1;
+```
+
+> Les plans d’exécution de ces deux types de requêtes le confirment :
+
+```
+EXPLAIN (COSTS OFF)
+SELECT COUNT(*) FROM réservations WHERE numéro_membre = 27;
+EXPLAIN (COSTS OFF)
+SELECT COUNT(*) FROM réservations;
 ```
 
 
@@ -92,14 +119,13 @@ club-sportif/
 └── tests/
 ```
 
-> Démarrez ensuite le serveur PostgreSQL du chapitre 2 (le conteneur pg-club, s’il n’existe pas déjà), puis créez un fichier .env à la racine du projet. La commande dg lit automatiquement ce fichier, qui ne doit jamais être versionné dans Git puisqu’il contient un mot de passe :
+> Démarrez ensuite le serveur PostgreSQL du chapitre 2 (le conteneur pg-club, qui contient la base club ; la commande suppose que le dépôt bd-modernes est placé à côté du projet), puis créez un fichier .env à la racine du projet. La commande dg lit automatiquement ce fichier, qui ne doit jamais être versionné dans Git puisqu’il contient un mot de passe :
 
 ```
-% docker run -d --name pg-club -p 5432:5432 \
-      -e POSTGRES_PASSWORD=MotDePasse123 postgres:18
+% docker compose -f ../bd-modernes/ch02-postgresql/compose.yaml up -d
 
 # .env
-DATABASE_URL=postgresql+psycopg://postgres:MotDePasse123@localhost:5432/postgres
+DATABASE_URL=postgresql+psycopg://postgres:MotDePasse123@localhost:5432/club
 ```
 
 
@@ -115,7 +141,7 @@ DATABASE_URL=postgresql+psycopg://postgres:MotDePasse123@localhost:5432/postgres
 > Le résultat attendu est le suivant :
 
 ```
-dg, version 1.13.30
+dg, version 1.13.35
 All component YAML validated successfully.
 All definitions loaded successfully.
 ```
@@ -251,6 +277,16 @@ def reservations_du_jour(context: dg.AssetExecutionContext,
     context.add_output_metadata({"lignes": len(df)})
 ```
 
+> Depuis le terminal, on matérialise la journée du 14 septembre 2023, puis on relit le fichier produit :
+
+```
+% dg launch --assets reservations_du_jour --partition 2023-09-14
+% ls data/reservations
+% python -c "import pandas as pd
+df = pd.read_parquet('data/reservations/date=2023-09-14.parquet')
+print(len(df)); print(df.head().to_string(index=False))"
+```
+
 
 ## 10.9.5 Réagir à l’arrivée d’un fichier avec un capteur
 
@@ -272,6 +308,19 @@ def nouveau_fichier_vins(context: dg.SensorEvaluationContext):
         return dg.SkipReason("Fichier inchangé")
     context.update_cursor(modifie)
     return dg.RunRequest(run_key=modifie)
+```
+
+> La fonction du capteur peut aussi être essayée sans l’interface :
+
+```
+% python -c "
+import dagster as dg
+from club_sportif.defs.capteurs import nouveau_fichier_vins
+premier = nouveau_fichier_vins(dg.build_sensor_context())
+print(premier)
+second = nouveau_fichier_vins(dg.build_sensor_context(cursor=premier.run_key))
+print(second)
+"
 ```
 
 
