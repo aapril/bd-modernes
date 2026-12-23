@@ -28,7 +28,7 @@ Sans Git, téléchargez l’archive ZIP à partir de la page du dépôt (bouton 
 | Chapitre | Sujet | À installer |
 |---|---|---|
 | 2 | PostgreSQL | Docker |
-| 3 | Accès par programme | serveur du chapitre 2 ; JDK 21, Maven 3.9, Python 3.12, Node.js 22, pilote psqlODBC |
+| 3 | Accès par programme | serveur du chapitre 2 ; JDK 21, Maven 3.9, Python 3.12, Node.js 22, pilote psqlODBC ; Docker pour PostGIS (section 3.10.7) |
 | 4 | Redis | Docker ; serveur du chapitre 2 et Python 3.12 pour l’étude de cas |
 | 5 | MongoDB | Docker ; Node.js 22 pour l’exemple Mongoose |
 | 6 | TimescaleDB | Docker |
@@ -52,12 +52,14 @@ Arrêtez les conteneurs d’un chapitre (`docker compose stop`) avant de passer 
 | 2, 3, 4, 10, 11 | ch02-postgresql | pg-club, pgadmin | 5432, 5050 |
 | 4 | ch04-redis | redis, redisinsight | 6379, 5540 |
 | 5 | ch05-mongodb | mongo | 27017 |
+| 3 (section 3.10.7) | ch03-acces-programme/postgis | pg-geo | 5434 |
 | 6 | ch06-timescaledb | timescaledb | 5433 |
 | 7 | ch07-neo4j | neo4j | 7474, 7687 |
 | 9 | ch09-hbase | (installation locale) | 16010 |
 | 10 | ch10-dagster | citus (section 10.5.2) | 3000, 5435 |
 | 11 | ch11-lac-de-donnees | minio | 9000, 9001 |
 | 12 | ch12-kafka | kafka | 9092 |
+| 12 (section 12.6.1) | ch12-kafka/avro | registre | 8081 |
 | 13 | ch13-registre | couchdb | 5984 |
 
 ## Organisation de chaque dossier

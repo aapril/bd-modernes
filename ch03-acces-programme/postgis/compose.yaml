@@ -1,4 +1,4 @@
-# Section 3.10.7 : serveur PostGIS distinct, sur le port 5433
+# Section 3.10.7 : serveur PostGIS distinct, sur le port 5434
 services:
   postgis:
     build: .
@@ -7,4 +7,4 @@ services:
       POSTGRES_PASSWORD: MotDePasse123
       POSTGRES_DB: geo
     ports:
-      - "5433:5432"
+      - "5434:5432"

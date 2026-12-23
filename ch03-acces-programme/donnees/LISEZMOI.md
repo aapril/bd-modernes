@@ -9,6 +9,9 @@ Ce dossier est visible dans le conteneur pg-club sous le chemin `/donnees` (voir
 | `clients_utf8.xml` | 21 550 clients fictifs, avec carte de crédit et forfait | section 3.10.4, étude de cas 3.11 |
 | `films_utf8.xml` | les 631 films, avec genres, pays, scénaristes, rôles et bandes-annonces | étude de cas 3.11 |
 | `personnes_utf8.xml` | 4 549 acteurs et réalisateurs | étude de cas 3.11 |
+| `inscriptions.xlsx` | inscriptions fictives, volontairement imparfaites | section 3.10.5 |
+| `succursales.geojson` | quatre succursales fictives (points) | section 3.10.7 |
+| `zones.shp`, `.shx`, `.dbf`, `.prj`, `.cpg` | deux zones fictives (Shapefile) | section 3.10.7 |
 | `nouveaux.csv` | nouveaux membres, dont certaines lignes invalides | exercice 3.6 |
 | `*_utf8.json` | les trois fichiers XML convertis en JSON, pour des essais avec MongoDB | facultatif |
 

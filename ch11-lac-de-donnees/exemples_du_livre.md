@@ -118,6 +118,43 @@ GROUP  BY date ORDER BY date;
 ```
 
 
+## 11.5.3 Charger un fichier Parquet dans PostgreSQL
+
+> La commande COPY de PostgreSQL lit les formats texte, CSV et binaire propre à PostgreSQL, mais pas Parquet. Le programme charger_parquet.py du dossier ch11-lac-de-donnees fait donc la lecture avec PyArrow, puis transmet les lignes à PostgreSQL avec COPY … FROM STDIN, par l’intermédiaire de psycopg …
+
+```
+# 1. Convertir le CSV en Parquet (pour disposer d'un fichier d'essai)
+table = csv.read_csv(donnees / "vins.csv").rename_columns(colonnes)
+pq.write_table(table, ici / "vins.parquet")
+ 
+# 2. Examiner le fichier : le schéma et les types y sont enregistrés
+fichier = pq.ParquetFile(ici / "vins.parquet")
+for champ in fichier.schema_arrow:
+    print(f"{champ.name:14} {champ.type}")
+print("lignes :", fichier.metadata.num_rows,
+      "| groupes de lignes :", fichier.num_row_groups)
+for chemin in (donnees / "vins.csv", ici / "vins.parquet"):
+    print(f"{chemin.name:14} {chemin.stat().st_size} octets")
+ 
+# 3. Charger dans PostgreSQL, par lots, avec COPY
+with psycopg.connect(url) as cn:
+    cn.execute("DROP TABLE IF EXISTS vins_parquet")
+    cn.execute("""CREATE TABLE vins_parquet (
+        année integer PRIMARY KEY, prix numeric, pluie_hiver numeric,
+        tmsc numeric, pluie_récolte numeric, âge integer,
+        pop_france numeric)""")
+    ordre = f"COPY vins_parquet ({', '.join(colonnes)}) FROM STDIN"
+    with cn.cursor() as cur, cur.copy(ordre) as copie:
+        for lot in fichier.iter_batches(batch_size=1000):
+            for ligne in lot.to_pylist():
+                copie.write_row([ligne[c] for c in colonnes])
+ 
+    # 4. Vérifier : mêmes valeurs qu'à la section 3.10.2
+    print(cn.execute("""SELECT count(*), min(année), max(année),
+        round(avg(prix), 3)::float FROM vins_parquet""").fetchone())
+```
+
+
 ## 11.6 Les formats de table ouverts et le lakehouse
 
 > Avec Trino, une table Iceberg se crée et s’interroge en SQL standard. Athena accepte les mêmes requêtes, mais sa syntaxe de création diffère un peu : PARTITIONED BY (day(temps_de_debut)) et TBLPROPERTIES ('table_type' = 'ICEBERG').

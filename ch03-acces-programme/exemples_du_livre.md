@@ -673,6 +673,118 @@ FROM   clients_transit,
 ```
 
 
+## 3.10.5 Importer un classeur Excel
+
+> Le fichier donnees/inscriptions.xlsx contient des données fictives et volontairement imparfaites : des dates saisies tantôt comme dates, tantôt comme texte, des courriels avec des majuscules ou des espaces, des numéros de téléphone de formats différents et une ligne vide. Le programme applique la …
+
+```
+def texte(valeur):
+    """Convertit une cellule en texte (date : AAAA-MM-JJ)."""
+    if valeur is None:
+        return None
+    if isinstance(valeur, date):
+        return valeur.strftime("%Y-%m-%d")
+    return str(valeur)
+ 
+# read_only : lecture par ligne ; data_only : valeurs, pas les formules
+classeur = openpyxl.load_workbook(fichier, read_only=True, data_only=True)
+lignes = classeur["Inscriptions"].iter_rows(min_row=2, values_only=True)
+ 
+with psycopg.connect(url) as cn, cn.cursor() as cur:
+    cur.execute("DROP TABLE IF EXISTS inscriptions_transit, inscriptions")
+    cur.execute("""CREATE TABLE inscriptions_transit
+                   (nom text, prénom text, courriel text,
+                    date_inscription text, téléphone text)""")
+    with cur.copy("COPY inscriptions_transit FROM STDIN") as copie:
+        for ligne in lignes:
+            if any(v is not None for v in ligne):  # sauf lignes vides
+                copie.write_row([texte(v) for v in ligne])
+ 
+    cur.execute(r"""
+        CREATE TABLE inscriptions AS
+        SELECT trim(nom) AS nom, trim(prénom) AS prénom,
+               lower(trim(courriel)) AS courriel,
+               CASE WHEN date_inscription ~ '^\d{4}-\d\d-\d\d$'
+                    THEN date_inscription::date
+                    ELSE to_date(date_inscription, 'DD/MM/YYYY')
+               END AS date_inscription,
+               regexp_replace(téléphone, '\D', '', 'g') AS téléphone
+        FROM inscriptions_transit""")
+    for r in cur.execute("""SELECT nom, courriel, date_inscription, téléphone
+                            FROM inscriptions ORDER BY date_inscription"""):
+        print(" | ".join(str(v) if v is not None else "NULL" for v in r))
+classeur.close()
+```
+
+
+## 3.10.6 Importer les données d’une API Web
+
+> Beaucoup de données ne sont pas offertes sous forme de fichier : elles sont obtenues en interrogeant une API Web par HTTP, le plus souvent en JSON. Une API découpe généralement ses résultats en pages. Le programme doit donc les demander une à une et pouvoir être relancé sans créer de doublons. Pour …
+
+```
+def pages():
+    """Demande les pages tant que l'API en annonce une suivante."""
+    page = 1
+    while page is not None:
+        adresse = f"{api}?page={page}"
+        with urllib.request.urlopen(adresse, timeout=10) as reponse:
+            contenu = json.load(reponse)
+        yield contenu["donnees"]
+        page = contenu["suivante"]
+ 
+with psycopg.connect(url) as cn, cn.cursor() as cur:
+    cur.execute("""CREATE TABLE IF NOT EXISTS evenements (
+                     id integer PRIMARY KEY, nom text NOT NULL,
+                     date_evenement date NOT NULL, places integer,
+                     détails jsonb)""")
+    for lot in pages():
+        cur.executemany("""
+            INSERT INTO evenements VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET
+              nom = EXCLUDED.nom, date_evenement = EXCLUDED.date_evenement,
+              places = EXCLUDED.places, détails = EXCLUDED.détails""",
+            [(e["id"], e["nom"], e["date"], e["places"], Jsonb(e))
+             for e in lot])
+        print("page importée :", len(lot), "événements")
+    total, places = cur.execute(
+        "SELECT count(*), sum(places) FROM evenements").fetchone()
+    print("dans la table :", total, "événements,", places, "places")
+```
+
+
+## 3.10.7 Importer des données géographiques : GeoJSON et Shapefile
+
+> Pour conserver et interroger ces formes, PostgreSQL a besoin de l’extension PostGIS. L’image postgres:18 du chapitre 2 ne la contient pas. Le dossier postgis du dépôt construit à partir de cette image un second serveur, avec le paquet PostGIS, sur le port 5434 :
+
+```
+% cd ch03-acces-programme
+% docker compose -f postgis/compose.yaml up -d --build
+% python python/importer_geo.py
+```
+
+> Le programme lit le Shapefile avec la bibliothèque pyshp, puis transmet chaque forme à PostGIS au moyen de la fonction ST_GeomFromGeoJSON, la même que pour le fichier GeoJSON (PostGIS s.d.). Voici la partie qui importe les deux fichiers ; les tables sont créées au préalable :
+
+```
+    # GeoJSON : du texte JSON ; coordonnées (longitude, latitude)
+    collection = json.loads(
+        (donnees / "succursales.geojson").read_text(encoding="utf-8"))
+    for f in collection["features"]:
+        cur.execute("""INSERT INTO succursales
+                       VALUES (%s,
+                         ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326))""",
+                    (f["properties"]["nom"], json.dumps(f["geometry"])))
+ 
+    # Shapefile : .shp (formes), .dbf (attributs), .shx (index)
+    with shapefile.Reader(str(donnees / "zones"), encoding="utf-8") as sf:
+        for forme in sf.iterShapeRecords():
+            cur.execute("""INSERT INTO zones VALUES
+                (%s, ST_Multi(
+                  ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))""",
+                (forme.record["nom"],
+                 json.dumps(forme.shape.__geo_interface__)))
+```
+
+
 ## 3.11.2 Conception de la base de données
 
 > La clé primaire composite (id_film, id_personne, personnage) permet qu’un même personnage soit joué par plusieurs personnes dans un film.

@@ -81,7 +81,10 @@ python python/demo_active_record.py
 | 3.6 | python/demo_psycopg.py |
 | 3.9.3 | python/demo_places.py |
 | 3.9.4 | sql/pagination.sql |
-| 3.10 | sql/importation.sql (base vide contenant schema.sql) |
+| 3.10.2 à 3.10.4 | sql/importation.sql (base vide contenant schema.sql) |
+| 3.10.5 | python/importer_excel.py |
+| 3.10.6 | python/serveur_api.py et python/importer_api.py |
+| 3.10.7 | postgis/compose.yaml et python/importer_geo.py |
 | 3.12 | sql/declencheur_essai.sql (schema.sql et declencheur.sql) |
 
 ### Node, Spring Data et Testcontainers
@@ -95,7 +98,7 @@ python python/demo_active_record.py
 
 ## 5. Charger les données
 
-Les fichiers de la section 3.10 et de l’étude de cas sont dans le dossier donnees : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, personnes_utf8.xml et nouveaux.csv (exercice 3.6). Le fichier compose.yaml du chapitre 2 rend ce dossier visible dans le conteneur pg-club sous le chemin /donnees ; c’est ce chemin qu’utilisent les commandes COPY et pg_read_file du chapitre.
+Les fichiers de la section 3.10 et de l’étude de cas sont dans le dossier donnees : vins.csv, Films.json, clients_utf8.xml, films_utf8.xml, personnes_utf8.xml et nouveaux.csv (exercice 3.6). Les sections 3.10.5 et 3.10.7 utilisent inscriptions.xlsx, succursales.geojson et le Shapefile zones. Le fichier compose.yaml du chapitre 2 rend ce dossier visible dans le conteneur pg-club sous le chemin /donnees ; c’est ce chemin qu’utilisent les commandes COPY et pg_read_file du chapitre.
 ```
 docker exec -it pg-club ls /donnees
 ```
@@ -124,7 +127,7 @@ python python/importer_excel.py
 python python/serveur_api.py          # premier terminal
 python python/importer_api.py         # second terminal
 docker compose -f postgis/compose.yaml up -d --build
-python python/importer_geo.py         # serveur PostGIS, port 5433
+python python/importer_geo.py         # serveur PostGIS, port 5434
 ```
 Les fichiers d'essai (données fictives) sont dans `donnees/` ; `python/creer_fichiers.py` les recrée.
 Arrêter PostGIS : `docker compose -f postgis/compose.yaml down`

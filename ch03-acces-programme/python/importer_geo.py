@@ -6,7 +6,7 @@ import psycopg
 import shapefile  # paquet pyshp
 
 url = os.environ.get("GEO_URL",
-                     "postgresql://postgres:MotDePasse123@localhost:5433/geo")
+                     "postgresql://postgres:MotDePasse123@localhost:5434/geo")
 donnees = Path(__file__).resolve().parent.parent / "donnees"
 
 with psycopg.connect(url) as cn, cn.cursor() as cur:
