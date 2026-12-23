@@ -1,0 +1,57 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.58,
+     45.52
+    ]
+   },
+   "properties": {
+    "nom": "Plateau"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.57,
+     45.5
+    ]
+   },
+   "properties": {
+    "nom": "Centre-ville"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.57,
+     45.46
+    ]
+   },
+   "properties": {
+    "nom": "Verdun"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.75,
+     45.57
+    ]
+   },
+   "properties": {
+    "nom": "Laval"
+   }
+  }
+ ]
+}

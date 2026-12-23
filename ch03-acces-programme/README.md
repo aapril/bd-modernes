@@ -114,3 +114,17 @@ deactivate                 # quitte l’environnement Python
 docker compose -f ../ch02-postgresql/compose.yaml stop
 ```
 Les tables créées dans ce chapitre (vins, films, client) restent dans la base club ; le script du chapitre 2 remet la base dans son état initial.
+
+## Importer Excel, une API Web et des données géographiques (sections 3.10.5 à 3.10.7)
+
+Depuis le dossier ch03-acces-programme, avec le serveur du chapitre 2 démarré :
+```bash
+pip install -r python/requirements.txt
+python python/importer_excel.py
+python python/serveur_api.py          # premier terminal
+python python/importer_api.py         # second terminal
+docker compose -f postgis/compose.yaml up -d --build
+python python/importer_geo.py         # serveur PostGIS, port 5433
+```
+Les fichiers d'essai (données fictives) sont dans `donnees/` ; `python/creer_fichiers.py` les recrée.
+Arrêter PostGIS : `docker compose -f postgis/compose.yaml down`

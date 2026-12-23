@@ -1,0 +1,10 @@
+# Section 3.10.7 : serveur PostGIS distinct, sur le port 5433
+services:
+  postgis:
+    build: .
+    container_name: pg-geo
+    environment:
+      POSTGRES_PASSWORD: MotDePasse123
+      POSTGRES_DB: geo
+    ports:
+      - "5433:5432"
