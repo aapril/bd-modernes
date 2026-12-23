@@ -107,6 +107,20 @@ SELECT COUNT(*) FROM réservations;
 % dg --version
 ```
 
+> Si uv ne peut pas être installé, le projet se crée aussi avec pip (Dagster s.d.), à condition de disposer de Python 3.11 ou plus récent ; la version de Python fournie avec macOS est souvent trop ancienne. Les commandes suivantes remplacent alors celles présentées ci-dessus. Sous Windows, écrivez python au lieu de python3, outils\Scripts au lieu de outils/bin, et activez l’environnement avec .venv\Scripts\activate.
+
+```
+% python3 -m venv outils
+% outils/bin/pip install create-dagster
+% outils/bin/create-dagster project club-sportif
+% cd club-sportif
+% python3 -m venv .venv
+% source .venv/bin/activate
+% pip install --upgrade pip        # --group exige pip 25.1 ou plus
+% pip install --editable . --group dev
+% pip install pandas sqlalchemy "psycopg[binary]" pyarrow pytest
+```
+
 > Le projet créé a la structure suivante. Tout fichier Python placé dans le répertoire defs est chargé automatiquement par Dagster : il n’est plus nécessaire d’énumérer à la main chaque actif dans un objet Definitions.
 
 ```
@@ -159,6 +173,8 @@ All definitions loaded successfully.
 ```
 % # Ctrl+C arrête dg dev
 % rm -rf data/reservations     # résultats des partitions
+% docker compose -f ../bd-modernes/ch10-dagster/compose.yaml down -v
+% docker compose -f ../bd-modernes/ch02-postgresql/compose.yaml stop
 ```
 
 

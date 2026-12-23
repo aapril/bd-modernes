@@ -2,7 +2,7 @@
 
 Ces scripts exécutent les exemples du livre tels qu’ils sont imprimés et consignent les résultats, pour que l’auteur puisse les comparer au texte.
 
-Prérequis : Docker Desktop démarré (8 Go de mémoire recommandés), Git, Python 3.12, et facultativement Maven (chapitre 12).
+Prérequis : Docker Desktop démarré (8 Go de mémoire recommandés), Git, Python 3.12, uv (chapitre 10), et facultativement Maven (chapitre 12).
 
 ```
 cd bd-modernes/verification

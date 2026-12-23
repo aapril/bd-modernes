@@ -23,7 +23,23 @@ Sous Windows, installez uv dans PowerShell avec `powershell -c "irm https://astr
 docker compose up -d citus
 ```
 
-## 3. Vérifier l’installation
+## 3. Autres méthodes d’installation
+
+Sans uv, le projet se crée avec pip, à partir de Python 3.11 (sous Windows : python, outils\Scripts et .venv\Scripts\activate) :
+```
+python3 -m venv outils
+outils/bin/pip install create-dagster
+outils/bin/create-dagster project club-sportif
+cd club-sportif
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip        # --group exige pip 25.1 ou plus
+pip install --editable . --group dev
+pip install pandas sqlalchemy "psycopg[binary]" pyarrow pytest
+```
+Lancez alors les tests avec `pytest` plutôt qu’avec `uv run pytest`. uv s’installe aussi avec `brew install uv` (macOS) ou `winget install --id=astral-sh.uv -e` (Windows).
+
+## 4. Vérifier l’installation
 
 Dans le dossier du projet, les commandes suivantes affichent la version de Dagster, puis vérifient que les définitions se chargent sans erreur :
 ```
@@ -38,7 +54,7 @@ All definitions loaded successfully.
 ```
 Le numéro de version peut être plus récent. Lancez ensuite l’interface avec `dg dev` et ouvrez http://localhost:3000.
 
-## 4. Charger les données
+## 5. Charger les données
 
 Les exemples utilisent le fichier vins.csv du chapitre 3 et la base club du chapitre 2. Copiez le fichier dans le dossier data du projet et démarrez le serveur PostgreSQL :
 ```
@@ -51,23 +67,21 @@ Créez aussi, à la racine du projet, un fichier .env (à ne jamais versionner d
 DATABASE_URL=postgresql+psycopg://postgres:MotDePasse123@localhost:5432/club
 ```
 
-## 5. En cas de problème
+## 6. En cas de problème
 
 - **`dg` est introuvable** : activez l’environnement virtuel du projet (`source .venv/bin/activate`), ou préfixez les commandes de `uv run`,
 - **un actif échoue avec une erreur de connexion** : le conteneur pg-club n’est pas démarré, ou la variable DATABASE_URL du fichier .env est incorrecte,
 - **les conditions d’automatisation et les capteurs ne se déclenchent pas** : ils doivent être activés dans l’interface (onglet Automation).
 
-## 6. Arrêter et nettoyer
+## 7. Arrêter et nettoyer
 
-Lorsque vous aurez terminé les exemples du chapitre :
+Lorsque vous aurez terminé les exemples du chapitre, depuis le dossier du projet :
 ```
 # Ctrl+C arrête dg dev
 rm -rf data/reservations     # résultats des partitions
+docker compose -f ../bd-modernes/ch10-dagster/compose.yaml down -v
+docker compose -f ../bd-modernes/ch02-postgresql/compose.yaml stop
 ```
+La commande down -v supprime le serveur Citus et sa copie des données. La commande stop arrête le serveur PostgreSQL sans rien perdre : le chapitre 11 le réutilise.
 
-## 7. Vérification automatique
-
-Le script verifier_chapitre10.sh exécute les exemples du chapitre et les exercices 10.4 à 10.6, puis écrit leurs résultats dans le fichier resultats_chapitre10.txt. Il travaille dans le dossier ~/essai_ch10 et dans des conteneurs d’essai, sans toucher à pg-club. Docker Desktop doit être démarré :
-```
-bash verifier_chapitre10.sh
-```
+Pour l’auteur, le script verification/verif_chapitre10.sh exécute les exemples du chapitre et consigne leurs résultats.
