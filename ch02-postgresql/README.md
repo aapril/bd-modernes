@@ -55,7 +55,7 @@ docker exec -i pg-club psql -U postgres \
 
 ## 6. En cas de problème
 
-- **le port 5432 est déjà utilisé**, souvent par un PostgreSQL installé sur le poste : arrêtez ce serveur, ou remplacez "5432:5432" par "5434:5432" dans compose.yaml et utilisez le port 5434,
+- **le port 5432 est déjà utilisé**, souvent par un PostgreSQL installé sur le poste : arrêtez ce serveur, ou remplacez "5432:5432" par "5436:5432" dans compose.yaml et utilisez le port 5436,
 - **la base club n’existe pas** : le script ne s’exécute qu’à la création du volume ; supprimez le volume avec `docker compose down -v`, puis redémarrez,
 - **pgAdmin refuse la connexion à localhost** : dans pgAdmin, qui s’exécute lui-même dans un conteneur, l’hôte du serveur est postgres et non localhost.
 

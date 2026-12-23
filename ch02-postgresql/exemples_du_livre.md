@@ -243,9 +243,11 @@ coût_pour_membre < 10;
 > Prenons un autre exemple. Comment produire une liste des activités qui facturent, aux membres, moins du 1/50e de leur coût d’entretien mensuel ? Cette liste doit retourner le numéro de l’activité, son nom, et son coût pour les membres et l’entretien mensuel des activités en question.
 
 ```
-    SELECT     numéro_activité, nom, coût_pour_membre, 
-maintenance_mensuelle     
-    FROM    activités
+SELECT numéro_activité, nom, coût_pour_membre,
+       maintenance_mensuelle
+FROM   activités
+WHERE  coût_pour_membre > 0 AND
+       (coût_pour_membre < maintenance_mensuelle/50.0);
 ```
 
 
@@ -521,7 +523,8 @@ WHERE  UNIQUE (SELECT r.temps_de_début
 SELECT   numéro_membre, temps_de_début, COUNT(*) AS nb
 FROM     réservations
 GROUP BY numéro_membre, temps_de_début
-HAVING   COUNT(*) > 1;
+HAVING   COUNT(*) > 1
+ORDER BY numéro_membre, temps_de_début;
 ```
 
 > Lorsque cette vérification doit être garantie en permanence, il est préférable de ne pas la confier aux requêtes, mais au schéma lui-même, à l’aide d’une contrainte d’unicité. Le SGBD refusera alors toute insertion qui créerait un double :
@@ -638,7 +641,8 @@ FROM activités
 ```
 SELECT nom_famille,
        SUBSTRING(codepostal FROM 1 FOR 3) AS région
-FROM   membres;
+FROM   membres
+ORDER BY numéro_membre;
 ```
 
 > La fonction POSITION retourne la position de la première occurrence d’une sous-chaîne, ou 0 si elle est absente. Combinée à SUBSTRING, elle permet de découper une chaîne autour d’un séparateur, par exemple pour isoler le premier mot du nom d’une activité :
@@ -664,7 +668,8 @@ WHERE  nom SIMILAR TO '%(Tennis|Squash)%';
 ```
 SELECT téléphone,
        TRANSLATE(téléphone, '()- ', '') AS téléphone_normalisé
-FROM   membres;
+FROM   membres
+ORDER BY numéro_membre;
 ```
 
 > La fonction REGEXP_REPLACE remplace les parties d’une chaîne qui correspondent à une expression régulière. Le quatrième paramètre facultatif 'g' (global) demande de remplacer toutes les occurrences et non seulement la première. La requête suivante garde seulement les chiffres du numéro de téléphone,…
@@ -674,7 +679,8 @@ SELECT REGEXP_REPLACE(
          REGEXP_REPLACE(téléphone, '[^0-9]', '', 'g'),
          '^([0-9]{3})([0-9]{3})([0-9]{4})$',
          '(\1) \2-\3') AS téléphone_formaté
-FROM   membres;
+FROM   membres
+ORDER BY numéro_membre;
 ```
 
 
