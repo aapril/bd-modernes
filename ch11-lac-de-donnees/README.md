@@ -1,4 +1,4 @@
-# Chapitre 11 : Les lacs de données (MinIO, DuckDB)
+# Chapitre 11 : Les lacs de données (MinIO, DuckDB, Iceberg)
 
 ## 1. Prérequis
 
@@ -73,3 +73,23 @@ python charger_parquet.py
 ```
 
 La dernière ligne doit être (25, 1952, 1978, 7.067).
+
+## Une table Apache Iceberg (section 11.6.1)
+
+MinIO doit être démarré et exporter_reservations.py doit avoir été exécuté :
+
+```bash
+pip install -r requirements.txt
+python iceberg_reservations.py
+```
+
+Résultat attendu :
+```
+lignes : 4044
+réservation 0
+  demi-heures avant la correction : 2
+  demi-heures après la correction : 3
+instantanés : ['append', 'overwrite', 'append']
+```
+
+Le catalogue est la base SQLite catalogue_iceberg.db, créée dans le dossier. Les fichiers de la table sont sous lac-club/iceberg.

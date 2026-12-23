@@ -81,4 +81,8 @@ for q in [x for x in sql.split(";") if x.strip()]:
         if r is not None: print(r)
     except Exception as e: print("ERREUR :", e)
 FIN_PY
+bloc "11.6.1 Table Apache Iceberg (iceberg_reservations.py)"
+python iceberg_reservations.py || echo "!! iceberg_reservations.py a échoué"
+docker exec minio mc ls --recursive local/lac-club/iceberg/
+rm -f catalogue_iceberg.db
 deactivate; cd ..

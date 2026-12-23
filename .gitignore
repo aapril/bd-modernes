@@ -23,3 +23,4 @@ ch07-neo4j/leveldb-tp/
 
 # Fichiers produits par les exemples
 ch11-lac-de-donnees/*.parquet
+catalogue_iceberg.db
