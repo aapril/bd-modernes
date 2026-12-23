@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_PASSWORD: MotDePasse123
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./donnees:/docker-entrypoint-initdb.d:ro
       - ../ch03-acces-programme/donnees:/donnees:ro
@@ -19,7 +19,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: etudiant@exemple.com
       PGADMIN_DEFAULT_PASSWORD: MotDePasse123
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     depends_on:
       - postgres
 volumes:

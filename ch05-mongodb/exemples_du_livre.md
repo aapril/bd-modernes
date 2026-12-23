@@ -127,7 +127,7 @@ db.taches.find({ responsables: "u2" }, { description: 1 })
 > Sans le dépôt, la commande suivante démarre le même conteneur :
 
 ```
-% docker run -d --name mongo -p 27017:27017 mongo:9.0
+% docker run -d --name mongo -p 127.0.0.1:27017:27017 mongo:9.0
 ```
 
 > La commande suivante affiche la version du serveur :
@@ -699,3 +699,34 @@ db.activites.aggregate([
   { $sort: { taux: -1 } }
 ])
 ```
+
+## Sécuriser le serveur
+
+Le serveur du chapitre démarre sans authentification. Son port est donc publié sur 127.0.0.1 seulement. L’essai suivant active l’authentification dans un second conteneur :
+```
+docker run -d --name mongo-auth -p 127.0.0.1:27018:27017 \
+    -e MONGO_INITDB_ROOT_USERNAME=admin \
+    -e MONGO_INITDB_ROOT_PASSWORD=MotDePasse123 mongo:9.0
+
+# refusé : aucune identification
+docker exec -it mongo-auth mongosh --quiet \
+    --eval 'db.getSiblingDB("club").membres.find()'
+
+docker exec -it mongo-auth mongosh -u admin -p MotDePasse123 \
+    --authenticationDatabase admin
+use club
+db.createUser({ user: "app", pwd: "AutreMotDePasse456",
+  roles: [ { role: "readWrite", db: "club" } ] })
+exit
+
+docker exec -it mongo-auth mongosh -u app -p AutreMotDePasse456 \
+    --authenticationDatabase club --quiet
+use club
+db.membres.insertOne({ nom: "Tremblay" })     // acceptée
+use librairie
+db.livres.insertOne({ titre: "Essai" })       // refusée
+exit
+
+docker rm -f -v mongo-auth
+```
+Ces mots de passe servent à l’apprentissage seulement.

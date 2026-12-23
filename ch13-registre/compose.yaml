@@ -7,7 +7,7 @@ services:
       COUCHDB_USER: admin
       COUCHDB_PASSWORD: MotDePasse123
     ports:
-      - "5984:5984"
+      - "127.0.0.1:5984:5984"
     volumes:
       - couchdata:/opt/couchdb/data
 volumes:
