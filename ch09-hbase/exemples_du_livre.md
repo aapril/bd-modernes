@@ -55,18 +55,18 @@ status
 1 active master, 0 backup masters, 1 servers, 0 dead, 2.0000 average load
 ```
 
-> Les tables du chapitre sont créées par les commandes des sections 9.4 à 9.6. Le script verifier_chapitre9.sh du dépôt les exécute toutes et compare chaque résultat à celui du livre ; copiez-le dans le dossier de HBase, puis lancez-le :
+> Les tables du chapitre sont créées par les commandes des sections 9.4 à 9.6. Le script verifier_chapitre9.sh du dépôt les exécute toutes et écrit leurs résultats dans le fichier resultats_chapitre9.txt, sur le Bureau s’il existe, sinon dans le dossier courant ; vous pouvez les comparer aux figures du chapitre. Attention : il commence par effacer les données de test du dossier de HBase et ajoute au besoin la propriété Snappy (section 9.6). Copiez-le dans le dossier de HBase, puis lancez-le :
 
 ```
 cp ../bd-modernes/ch09-hbase/verifier_chapitre9.sh .
-bash verifier_chapitre9.sh > resultats_chapitre9.txt
+bash verifier_chapitre9.sh
 ```
 
 > Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
 
 ```
 bin/stop-hbase.sh
-rm -rf /tmp/hbase-$USER    # supprime les données
+rm -rf tmp/hbase tmp/zookeeper    # supprime les données
 ```
 
 

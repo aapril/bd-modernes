@@ -1,10 +1,13 @@
 #!/bin/bash
 # Vérification du chapitre 9 (HBase) : exécute les commandes du livre et enregistre les sorties.
 # À lancer depuis le dossier de HBase (par exemple ~/hbase-2.6.7), avec HBase arrêté :
-#   bash ~/Desktop/verif_chapitre9.sh
-# Résultat : ~/Desktop/resultats_chapitre9.txt
+#   cp ../bd-modernes/ch09-hbase/verifier_chapitre9.sh . && bash verifier_chapitre9.sh
+# Résultat : resultats_chapitre9.txt, sur le Bureau s'il existe, sinon dans le dossier courant.
+# Attention : le script efface les données de test (tmp/hbase et tmp/zookeeper) et ajoute
+# au besoin la propriété Snappy à conf/hbase-site.xml (avec une copie de l'original).
 
-SORTIE="$HOME/Desktop/resultats_chapitre9.txt"
+ls bin/hbase >/dev/null 2>&1 || { echo "ERREUR : lancez ce script depuis le dossier de HBase."; exit 1; }
+if [ -d "$HOME/Desktop" ]; then SORTIE="$HOME/Desktop/resultats_chapitre9.txt"; else SORTIE="$PWD/resultats_chapitre9.txt"; fi
 exec > >(tee "$SORTIE") 2>&1
 
 titre() { echo; echo "=================== $1"; }
@@ -13,7 +16,6 @@ titre "Environnement"
 sw_vers 2>/dev/null | head -2
 java -version 2>&1 | head -1
 echo "Dossier : $PWD"
-ls bin/hbase >/dev/null 2>&1 || { echo "ERREUR : lancez ce script depuis le dossier de HBase."; exit 1; }
 bin/hbase version 2>/dev/null | head -1
 
 titre "Configuration Snappy (section 9.6)"
@@ -182,6 +184,7 @@ put 'passages_par_membre', '11#0000027#9223370305404175807', 'p:tourniquet', 'T0
 put 'passages_par_membre', '11#0000027#9223370305404175807', 'p:site', 'Rosemont'
 put 'passages_par_membre', '11#0000027#9223370305404175807', 'p:sens', 'sortie'
 scan 'passages_par_membre', {ROWPREFIXFILTER => '11#0000027#', LIMIT => 50}
+sleep 10
 list_regions 'passages_par_membre'
 EOF
 
