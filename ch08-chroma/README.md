@@ -45,6 +45,11 @@ python figure_8_13.py
 python figure_8_14.py
 ```
 
+L’exercice 8.5 (solution à l’annexe A13 du livre) mesure le rappel d’un index HNSW sur des vecteurs aléatoires, sans télécharger de modèle :
+```
+python exercice_8_5.py
+```
+
 ## 6. En cas de problème
 
 - **le premier lancement est long** : Chroma et sentence-transformers téléchargent leurs modèles ; les lancements suivants les réutilisent,
