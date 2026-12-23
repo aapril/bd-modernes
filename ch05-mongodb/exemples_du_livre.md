@@ -139,7 +139,7 @@ db.taches.find({ responsables: "u2" }, { description: 1 })
 > Le résultat attendu est le suivant :
 
 ```
-9.0.4
+9.0.9
 ```
 
 > Les bases de ce chapitre (employee, librairie et club) sont créées par les commandes du chapitre lui-même. Le fichier exemples_du_livre.md du dossier les reprend toutes, dans l’ordre, pour que vous puissiez les copier. Pour l’exemple Mongoose, installez les dépendances du dossier node :
@@ -214,7 +214,7 @@ local      40.00 KiB
 use librairie
 ```
 
-> Ensuite créons une collection de documents « Livres » dans cette base de données : 
+> Ensuite créons une collection de documents « Livres » dans cette base de données :
 
 ```
 db.createCollection("Livres")
@@ -261,7 +261,7 @@ db.createCollection("Auteurs")
 db.Auteurs.insertOne({Prénom :"Auguste", Nom :"Lariche"})
 ```
 
-> Vous pouvez consulter les collections d’une base de données à l’aide de l’énoncé suivant :  
+> Vous pouvez consulter les collections d’une base de données à l’aide de l’énoncé suivant :
 
 ```
 db.getCollectionNames()
@@ -513,11 +513,6 @@ db.livres.aggregate([ { $group: { _id: "$prix.devise",
 
 > L’opérateur $sort a pour but de trier les documents en fonction d’une ou plusieurs propriétés de l’objet. Il peut les trier dans l’ordre croissant ou décroissant. Pour bénéficier des meilleures performances de MongoDB, il est fortement conseillé de créer un index qui couvre le tri.
 
-```
-L’opérateur $sort peut se placer n’importe où dans le pipeline ; il produit le même nombre de documents qu’il en reçoit.
-```
-
-
 ## 5.6.2 Un pipeline complet
 
 > Combinons maintenant ces opérateurs. La librairie veut connaître, pour chaque client, le montant total de ses achats et les titres achetés, en ordre décroissant de montant. Les données nécessaires sont réparties entre deux collections : il faut défaire les lignes de commande, joindre les livres, pui…
@@ -659,12 +654,12 @@ function inscrire(membre, act) {
     return "déjà inscrit"
   }
 }
-inscrire(27, 7)   // inscrit
-inscrire(58, 7)   // inscrit
-inscrire(31, 7)   // complet : la capacité est de 2
-inscrire(27, 3)   // inscrit
-inscrire(27, 3)   // déjà inscrit
-inscrire(31, 9)   // inscrit
+inscrire(27, 7)
+inscrire(58, 7)
+inscrire(31, 7)   // la capacité est de 2
+inscrire(27, 3)
+inscrire(27, 3)
+inscrire(31, 9)
 ```
 
 
@@ -676,10 +671,6 @@ inscrire(31, 9)   // inscrit
 db.activites.find({ _id: 3 },
   { nom: 1, horaires: 1,
     restantes: { $subtract: ["$capacite", "$inscrits"] } })
-// { _id: 3, nom: 'Tennis de table',
-//   horaires: [ { jour: 'lundi', debut: '18:00' },
-//               { jour: 'jeudi', debut: '19:30' } ],
-//   restantes: 11 }
 ```
 
 > La requête R2 part des inscriptions du membre et va chercher chaque activité avec $lookup, une jointure ciblée sur la clé primaire des activités :
@@ -694,8 +685,6 @@ db.inscriptions.aggregate([
                 horaires: "$a.horaires" } },
   { $sort: { activite: 1 } }
 ])
-// { activite: 'Badminton', horaires: [ ... ] }
-// { activite: 'Tennis de table', horaires: [ ... ] }
 ```
 
 > La requête R3 regroupe les activités par catégorie et calcule le taux de remplissage, arrondi à une décimale :
@@ -709,6 +698,4 @@ db.activites.aggregate([
       { $divide: ["$inscrits", "$capacite"] }] }, 1] } } },
   { $sort: { taux: -1 } }
 ])
-// { _id: 'raquette', taux: 21.4 }
-// { _id: 'bien-être', taux: 5 }
 ```

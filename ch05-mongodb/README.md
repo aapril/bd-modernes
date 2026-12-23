@@ -6,7 +6,7 @@
 - Node.js 22 LTS ou plus récent, pour l’exemple Mongoose de la section 5.6,
 - facultativement, l’outil graphique MongoDB Compass.
 
-Les commandes du chapitre ont été vérifiées avec MongoDB 8.3, mongosh 2.14 et Mongoose 9 ; elles n’utilisent aucune fonction absente de MongoDB 9.0, l’image utilisée par le dépôt.
+Les commandes du chapitre ont été vérifiées avec MongoDB 9.0 (version 9.0.9), l’image utilisée par le dépôt, mongosh 2.14 et Mongoose 9.
 
 ## 2. Installer
 
@@ -36,7 +36,7 @@ docker exec -it mongo mongosh --quiet --eval "db.version()"
 ```
 Résultat attendu :
 ```
-9.0.4
+9.0.9
 ```
 Le dernier chiffre de la version peut différer.
 
