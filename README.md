@@ -36,7 +36,7 @@ Sans Git, téléchargez l’archive ZIP à partir de la page du dépôt (bouton 
 | 8 | Chroma | Python 3.12 à 3.14 ; environ 2 Go d’espace disque pour le modèle |
 | 9 | HBase | JDK 17 (ou 11), installation locale sans Docker ; curl et tar |
 | 10 | Dagster | Python 3.12, uv, Docker, serveur du chapitre 2 |
-| 11 | Lac de données | Docker, Python 3.12 ; serveur du chapitre 2 pour l’étude de cas ; compte AWS facultatif (Athena) |
+| 11 | Lac de données | Docker, Python 3.12 ; serveur du chapitre 2 pour l’étude de cas |
 | 12 | Kafka | Docker, JDK 21, Maven 3.9 ; serveur du chapitre 2 pour un exemple |
 | 13 | Registres | Python 3.12, Docker, curl ; Go 1.22 pour les travaux pratiques ; LevelDB de Homebrew sous macOS |
 

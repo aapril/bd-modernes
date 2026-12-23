@@ -4,8 +4,7 @@
 
 - Docker Desktop, démarré,
 - Python 3.12 ou plus récent,
-- le serveur PostgreSQL du chapitre 2, pour l’étude de cas de la section 11.7,
-- facultativement, un compte AWS pour Amazon Athena (section 11.5.1) ; les autres exemples n’en ont pas besoin.
+- le serveur PostgreSQL du chapitre 2, pour l’étude de cas de la section 11.7.
 
 Le dépôt utilise l’image cgr.dev/chainguard/minio, qui contient le serveur et le client mc, ainsi que DuckDB et boto3.
 
@@ -64,7 +63,7 @@ Lorsque vous aurez terminé les exemples du chapitre :
 docker compose down -v
 ```
 
-## Charger un fichier Parquet dans PostgreSQL (section 11.5.3)
+## Charger un fichier Parquet dans PostgreSQL (section 11.5.2)
 
 Le serveur PostgreSQL du chapitre 2 doit être démarré.
 

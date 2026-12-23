@@ -82,24 +82,7 @@ for obj in s3.list_objects_v2(Bucket="lac-club",
 ```
 
 
-## 11.5.1 Amazon Athena
-
-> Amazon Athena est un service de requêtes SQL sans serveur, basé sur le moteur libre Trino. On déclare une table externe qui décrit les fichiers d’un préfixe S3 ; la table est enregistrée dans le catalogue AWS Glue, et Athena facture selon la quantité de données lues.
-
-```
-CREATE EXTERNAL TABLE reservations (
-    numero_reservation int, numero_activite int,
-    numero_membre int, temps_de_debut timestamp,
-    emplacement int)
-PARTITIONED BY (`date` string)
-STORED AS PARQUET
-LOCATION 's3://lac-club/argent/reservations/';
-
-MSCK REPAIR TABLE reservations;   -- découvre les partitions
-```
-
-
-## 11.5.2 DuckDB
+## 11.5.1 DuckDB
 
 > DuckDB est une BD analytique embarquée, souvent décrite comme le SQLite de l’analyse. Elle s’exécute dans le processus de l’application (Python, R, ligne de commande), sans serveur, et lit directement les fichiers Parquet, CSV et JSON, y compris sur S3. C’est un excellent outil pour explorer un lac …
 
@@ -117,8 +100,14 @@ WHERE  date >= '2023-09-01'
 GROUP  BY date ORDER BY date;
 ```
 
+> Pour exécuter ces instructions, le fichier interroger_lac.sql du dossier les contient :
 
-## 11.5.3 Charger un fichier Parquet dans PostgreSQL
+```
+% python -c "import duckdb; duckdb.sql(open('interroger_lac.sql').read()).show(max_rows=6)"
+```
+
+
+## 11.5.2 Charger un fichier Parquet dans PostgreSQL
 
 > La commande COPY de PostgreSQL lit les formats texte, CSV et binaire propre à PostgreSQL, mais pas Parquet. Le programme charger_parquet.py du dossier ch11-lac-de-donnees fait donc la lecture avec PyArrow, puis transmet les lignes à PostgreSQL avec COPY … FROM STDIN, par l’intermédiaire de psycopg …
 
@@ -157,7 +146,7 @@ with psycopg.connect(url) as cn:
 
 ## 11.6 Les formats de table ouverts et le lakehouse
 
-> Avec Trino, une table Iceberg se crée et s’interroge en SQL standard. Athena accepte les mêmes requêtes, mais sa syntaxe de création diffère un peu : PARTITIONED BY (day(temps_de_debut)) et TBLPROPERTIES ('table_type' = 'ICEBERG').
+> Avec Trino, une table Iceberg se crée et s’interroge en SQL standard.
 
 ```
 CREATE TABLE lac.reservations (
@@ -193,6 +182,7 @@ propre = (brut.drop_duplicates("numero_reservation")
                                       .astype(str)))
 propre.to_parquet("s3://lac-club/argent/reservations/",
                   partition_cols=["date"], index=False,
+                  existing_data_behavior="delete_matching",
                   storage_options=opts)
 ```
 

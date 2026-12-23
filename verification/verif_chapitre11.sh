@@ -47,9 +47,10 @@ propre = (brut.drop_duplicates("numero_reservation")
                                       .astype(str)))
 propre.to_parquet("s3://lac-club/argent/reservations/",
                   partition_cols=["date"], index=False,
+                  existing_data_behavior="delete_matching",
                   storage_options=opts)
 FIN_PY
-bloc "Requêtes DuckDB (sections 11.5.2 et 11.7)"
+bloc "Requêtes DuckDB (sections 11.5.1 et 11.7)"
 python - <<'FIN_PY'
 import duckdb
 con = duckdb.connect()

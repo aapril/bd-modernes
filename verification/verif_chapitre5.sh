@@ -278,10 +278,10 @@ db.reservations.insertOne(
   { writeConcern: { w: "majority" } }
 )
 db.activites.find().readPref("nearest")
-print('=== bloc 5-44 (5.7.3 Mise à l’échelle horizontale par fragmentation (sharding))')
+print('=== bloc 5-44 (5.7.3 Mise à l’échelle horizontale par partitionnement horizontal (sharding))')
 sh.shardCollection("club.reservations", { membre_id: 1, debut: 1 })
 db.reservations.find({ membre_id: 27 })   // requête ciblée
-db.reservations.find({ activite_id: 3 })  // diffusée à tous les fragments
+db.reservations.find({ activite_id: 3 })  // diffusée à tous les shards
 print('=== bloc 5-45 (5.8.2 Créer les collections et insérer les données)')
 use club
 db.activites.insertMany([

@@ -602,14 +602,14 @@ db.activites.find().readPref("nearest")
 ```
 
 
-## 5.7.3 Mise à l’échelle horizontale par fragmentation (sharding)
+## 5.7.3 Mise à l’échelle horizontale par partitionnement horizontal (sharding)
 
 > Pour la collection des réservations du club, une clé composée de l’identifiant du membre et de la date de début répartit bien les écritures entre les membres, tout en gardant ciblée la requête la plus fréquente, qui recherche les réservations d’un membre :
 
 ```
 sh.shardCollection("club.reservations", { membre_id: 1, debut: 1 })
 db.reservations.find({ membre_id: 27 })   // requête ciblée
-db.reservations.find({ activite_id: 3 })  // diffusée à tous les fragments
+db.reservations.find({ activite_id: 3 })  // diffusée à tous les shards
 ```
 
 
