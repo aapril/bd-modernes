@@ -2,7 +2,6 @@
 
 Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Les bases de données modernes ». Copiez-les plutôt que de les retaper. Le titre de section et la phrase qui précède chaque bloc vous aident à les situer.
 
-
 ## 4.3 Installer Redis
 
 > Depuis Redis 8, l’image officielle redis contient aussi le stockage de documents JSON et le moteur de requêtes, qui étaient auparavant distribués dans l’image redis-stack. Le fichier compose.yaml du dossier ch04-redis démarre le serveur, nommé redis, sur le port 6379, et l’outil graphique Redis Insi…
@@ -16,8 +15,9 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 > Sans le dépôt, les commandes suivantes démarrent les mêmes conteneurs :
 
 ```
-% docker run -d --name redis -p 6379:6379 redis:8.10
-% docker run -d --name redisinsight -p 5540:5540 \
+% docker network create club
+% docker run -d --name redis --network club -p 6379:6379 redis:8.10
+% docker run -d --name redisinsight --network club -p 5540:5540 \
        redis/redisinsight:latest
 ```
 
@@ -49,33 +49,31 @@ OK
 % docker compose down
 ```
 
-
 ## 4.4.1 Les chaînes (strings)
 
 > La chaîne est le type le plus simple : une suite d’octets d’au plus 512 Mo, qui peut contenir du texte, un nombre, un document JSON sérialisé ou même une image. Les commandes de base sont SET, GET et DEL :
 
 ```
 > SET club:nom "Club Sportif de Montréal"     # OK
-> GET club:nom                   # "Club Sportif de Montréal"
+> GET club:nom   # "Club Sportif de Montr\xc3\xa9al"
 > DEL club:nom                   # (integer) 1
 ```
 
 > Lorsqu’une chaîne contient un entier, les commandes INCR, DECR et INCRBY le modifient de façon atomique. Deux clients qui incrémentent le même compteur en même temps ne perdront jamais d’incrément, ce qui n’est pas le cas si le programme lit la valeur, l’augmente puis l’écrit :
 
 ```
-> INCR club:visites:2023-09-14        # (integer) 1
-> INCRBY club:visites:2023-09-14 5      # (integer) 6
+> INCR club:visites:2023-09-14    	# (integer) 1
+> INCRBY club:visites:2023-09-14 5  	# (integer) 6
 ```
 
 > Toute clé peut recevoir une durée de vie. À l’expiration, Redis supprime la clé automatiquement. L’option EX de SET fixe la durée en secondes, et l’option NX n’écrit la clé que si elle n’existe pas déjà, ce qui permet de réaliser un verrou simple :
 
 ```
 > SET code:verif:27 "481920" EX 300   # OK, expire dans 5 minutes
-> TTL code:verif:27                   # (integer) 297
+> TTL code:verif:27               	# (integer) 297
 > SET verrou:rapport "srv-2" NX EX 30  # OK si personne ne l’a
 > SET verrou:rapport "srv-3" NX EX 30  # (nil), déjà pris
 ```
-
 
 ## 4.4.2 Les tables de hachage (hashes)
 
@@ -87,8 +85,11 @@ OK
 > HGET membre:27 prénom           # "Julie"
 > HINCRBY membre:27 nb_réservations 1   # (integer) 1
 > HGETALL membre:27     # les champs et leurs valeurs
+                   # 1) "pr\xc3\xa9nom"  2) "Julie"
+                   # 3) "nom"  4) "Tremblay"
+                   # 5) "cp"  6) "H3C1K3"
+                   # 7) "nb_r\xc3\xa9servations"  8) "1"
 ```
-
 
 ## 4.4.3 Les listes (lists)
 
@@ -96,10 +97,11 @@ OK
 
 ```
 > LPUSH membre:27:historique "tennis" "squash" "piscine"
+                   # (integer) 3
 > LRANGE membre:27:historique 0 -1   # piscine, squash, tennis
 > LTRIM membre:27:historique 0 9     # garder les 10 plus récents
+                   # OK
 ```
-
 
 ## 4.4.4 Les ensembles (sets)
 
@@ -107,11 +109,12 @@ OK
 
 ```
 > SADD activité:tennis:inscrits 27 31 44
+                   # (integer) 3
 > SADD activité:squash:inscrits 27 44 58
+                   # (integer) 3
 > SINTER activité:tennis:inscrits activité:squash:inscrits  # 27, 44
 > SISMEMBER activité:tennis:inscrits 58   # (integer) 0
 ```
-
 
 ## 4.4.5 Les ensembles triés (sorted sets)
 
@@ -119,11 +122,14 @@ OK
 
 ```
 > ZADD classement:2023 12 "membre:27" 30 "membre:44" 7 "membre:58"
+                   # (integer) 3
 > ZINCRBY classement:2023 1 "membre:58"   # "8"
 > ZRANGE classement:2023 0 2 REV WITHSCORES   # les 3 premiers
+                   # 1) "membre:44"  2) "30"
+                   # 3) "membre:27"  4) "12"
+                   # 5) "membre:58"  6) "8"
 > ZREVRANK classement:2023 "membre:27"     # (integer) 1, 2e place
 ```
-
 
 ## 4.4.6 Les flux (streams)
 
@@ -133,25 +139,31 @@ OK
 > XADD flux:résa * membre 27 activité 3 action "créée"
                         # "1794804737422-0", par exemple
 > XGROUP CREATE flux:résa compta 0
+                   # OK
 > XREADGROUP GROUP compta t1 COUNT 10 STREAMS flux:résa >
+# 1) 1) "flux:r\xc3\xa9sa"
+#    2) 1) 1) "1794804737422-0"
+#          2) 1) "membre"  2) "27"
+#             3) "activit\xc3\xa9"  4) "3"
+#             5) "action"  6) "cr\xc3\xa9\xc3\xa9e"
 > XACK flux:résa compta 1794804737422-0  # (integer) 1
 ```
-
 
 ## 4.5.2 Transactions
 
 > Les commandes MULTI et EXEC regroupent plusieurs commandes qui seront exécutées d’un seul bloc, sans qu’aucun autre client ne puisse s’intercaler. La commande WATCH ajoute un contrôle de concurrence optimiste : si une clé surveillée est modifiée par un autre client avant EXEC, la transaction est ann…
 
 ```
-> SET activité:3:places 1
-> WATCH activité:3:places
+> SET activité:3:places 1           # OK
+> WATCH activité:3:places           # OK
 > GET activité:3:places      # "1" : il reste une place
-> MULTI
-> DECR activité:3:places
-> SADD activité:3:inscrits 58
+> MULTI                             # OK
+> DECR activité:3:places            # QUEUED
+> SADD activité:3:inscrits 58       # QUEUED
 > EXEC   # (nil) si un autre client a modifié la clé
+                   # 1) (integer) 0      (place restante)
+                   # 2) (integer) 1      (membre inscrit)
 ```
-
 
 ## 4.7 Étude de cas : accélérer le Club Sportif avec Redis
 
@@ -161,8 +173,15 @@ OK
 % pip install redis "psycopg[binary]"
 ```
 
-
 ## 4.7.1 Un cache de type « cache-aside »
+
+> Le programme etude_de_cas.py du dossier ch04-redis réunit les fonctions de cette section et les exécute. Les serveurs Redis et PostgreSQL doivent être démarrés :
+
+```
+% export DATABASE_URL=\
+postgresql://postgres:MotDePasse123@localhost:5432/club
+% python etude_de_cas.py
+```
 
 > La connexion à PostgreSQL est ouverte en mode autocommit : chaque requête est validée immédiatement, ce qui évite de laisser une transaction ouverte entre deux lectures du cache.
 
@@ -199,6 +218,17 @@ def modifier_coût(id_activité: int, coût: float) -> None:
     r.delete(CLE)          # la prochaine lecture rechargera
 ```
 
+> Voici ce que le programme affiche pour le cache. La modification du coût supprime l’entrée, et la lecture suivante recharge la nouvelle valeur :
+
+```
+--- 4.7.1 Cache ---
+Dans le cache avant ? False
+Activités lues : 9
+Dans le cache après ? True - expire dans 600 s
+Première : Salle de Massage 1 35.0
+Après modification, dans le cache ? False
+Première : Salle de Massage 1 36.0
+```
 
 ## 4.7.2 Un classement en temps réel
 
@@ -214,6 +244,14 @@ def dix_premiers(mois: str):
                     desc=True, withscores=True)
 ```
 
+> Le programme enregistre six réservations (membres 27, 27, 44, 58, 27 et 44), puis affiche le classement :
+
+```
+--- 4.7.2 Classement ---
+1 membre:27 3
+2 membre:44 2
+3 membre:58 1
+```
 
 ## 4.7.3 Un limiteur de débit
 
@@ -230,4 +268,11 @@ def autorisé(membre: int, limite: int = 20) -> bool:
         p.expire(clé, 60)
         nb, _ = p.execute()
     return nb <= limite
+```
+
+> Le programme appelle autorisé 22 fois pour le membre 27. Les vingt premiers appels sont acceptés :
+
+```
+--- 4.7.3 Limiteur de débit ---
+Acceptés : 20 - refusés : 2
 ```

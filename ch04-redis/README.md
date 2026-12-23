@@ -18,8 +18,9 @@ docker exec -it redis redis-cli
 ```
 Sans le dépôt, les commandes suivantes démarrent les mêmes conteneurs :
 ```
-docker run -d --name redis -p 6379:6379 redis:8.10
-docker run -d --name redisinsight -p 5540:5540 \
+docker network create club
+docker run -d --name redis --network club -p 6379:6379 redis:8.10
+docker run -d --name redisinsight --network club -p 5540:5540 \
        redis/redisinsight:latest
 ```
 
@@ -50,6 +51,14 @@ Les commandes des sections 4.4 et 4.5 créent elles-mêmes leurs clés. L’étu
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Puis exécutez l’étude de cas (section 4.7) avec le programme `etude_de_cas.py` :
+```
+export DATABASE_URL=postgresql://postgres:MotDePasse123@localhost:5432/club
+python etude_de_cas.py
+```
+
+**Accents dans redis-cli.** Dans un terminal, redis-cli affiche les caractères accentués sous forme d’octets (`\xc3\xa9` pour é). L’option `--raw` les affiche lisiblement, mais supprime aussi les guillemets et les mentions comme `(integer)`.
 
 ## 6. En cas de problème
 
