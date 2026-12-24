@@ -391,6 +391,8 @@ Ces programmes simulent automatiquement : création de documents de test,
 arrêt de nœuds, modifications concurrentes, redémarrage et détection de
 conflits.
 
+> **À observer.** Une fois les réplications complétées, chaque scénario laisse deux versions du document sur les quatre nœuds. CouchDB désigne la version gagnante de la même façon partout, mais ce choix est arbitraire : ce n’est pas nécessairement la modification la plus récente ([documentation de CouchDB](https://docs.couchdb.org/en/stable/replication/conflicts.html)). Dans le scénario B, la version gagnante vient tantôt de NA1, tantôt de NA2. Dans le scénario A, la révision forcée de NA2 l’emporte, car son historique est plus long. Une lecture ordinaire ne signale pas le conflit : il faut ajouter `?conflicts=true`.
+
 #### **Résolution de conflits**
 
 **Flow de résolution :**
