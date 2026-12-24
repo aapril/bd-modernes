@@ -76,4 +76,4 @@ Il contient aussi `exemples_du_livre.md`, qui reprend tous les blocs de code du 
 
 ## Licence du code
 
-Le code et les scripts de ce dépôt sont distribués sous licence MIT (fichier `LICENSE`). Les données et les dépôts externes conservent leurs propres licences.
+Le code et les scripts de ce dépôt sont distribués sous licence MIT (fichier `LICENSE`). Les données et les dépôts externes conservent leurs propres licences. Les travaux pratiques du chapitre 13 (ch13-registre/tp-leveldb et tp-couchdb) ont été préparés par Rodrigue ([rodNTprojects](https://github.com/rodNTprojects)) et sont reproduits avec son autorisation ; leurs données (ch13-registre/donnees) sont sous licence CC BY-NC-SA 4.0.

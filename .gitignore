@@ -24,3 +24,12 @@ ch07-neo4j/leveldb-tp/
 # Fichiers produits par les exemples
 ch11-lac-de-donnees/*.parquet
 catalogue_iceberg.db
+
+# Travaux pratiques du chapitre 13
+ch13-registre/donnees/*.csv
+ch13-registre/tp-*/bin/*
+!ch13-registre/tp-*/bin/*.md
+ch13-registre/tp-leveldb/leveldb-stores/*/*
+!ch13-registre/tp-leveldb/leveldb-stores/*/.gitkeep
+ch13-registre/tp-leveldb/snapshots/*
+!ch13-registre/tp-leveldb/snapshots/.gitkeep

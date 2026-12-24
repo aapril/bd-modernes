@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # « Les bases de données modernes » : vérifie les commandes des travaux pratiques
 # du chapitre 13. Usage, depuis la racine du dépôt : bash verification/verif_chapitre13_tp.sh
-# Les dépôts des TP sont clonés dans un dossier temporaire. Le script refuse de toucher
+# Les TP (ch13-registre/tp-*) sont copiés dans un dossier temporaire. Le script refuse de toucher
 # à un conteneur qui existait avant lui et ne supprime que ce qu'il a créé.
 # SANS_DOCKER=1 : ne vérifie que les outils LevelDB.
 cd "$(dirname "$0")/.." || exit 1
@@ -16,7 +16,7 @@ echec() { echo "  ÉCHEC $1"; ECHECS=$((ECHECS+1)); }
 bloc()  { echo; echo "== $1"; }
 TMP=$(mktemp -d /tmp/verif13tp.XXXXXX) || exit 1
 # Nom de projet par défaut (« docker »), comme dans le livre : bin/setup relance lui-même docker-compose.
-COMPOSE() { docker compose -f "$TMP/couchdb-tp/docker/docker-compose-cluster.yml" "$@"; }
+COMPOSE() { docker compose -f "$TMP/tp-couchdb/docker/docker-compose-cluster.yml" "$@"; }
 menage() {
   [ $CREE_C = 1 ] && docker rm -f -v couchdb >/dev/null 2>&1
   [ $CREE_B = 1 ] && docker rm -f -v couchdb-banc >/dev/null 2>&1
@@ -36,9 +36,11 @@ if [ -z "$SANS_DOCKER" ]; then
   done
 fi
 
-git clone -q https://github.com/rodNTprojects/leveldb-tp.git "$TMP/leveldb-tp" || exit 1
-git clone -q https://github.com/rodNTprojects/couchdb-tp.git "$TMP/couchdb-tp" || exit 1
-echo "leveldb-tp $(git -C "$TMP/leveldb-tp" rev-parse --short HEAD) ; couchdb-tp $(git -C "$TMP/couchdb-tp" rev-parse --short HEAD)"
+cp -R ch13-registre/tp-leveldb ch13-registre/tp-couchdb "$TMP/" || exit 1
+mkdir -p "$TMP/donnees" && unzip -oq ch13-registre/donnees/olist.zip -d "$TMP/donnees" || exit 1
+rm -rf "$TMP"/tp-leveldb/leveldb-stores/*/* "$TMP"/tp-leveldb/snapshots/node*
+touch "$TMP"/tp-leveldb/leveldb-stores/node1/.gitkeep
+echo "dépôt $(git rev-parse --short HEAD)"
 
 # Go local s'il est installé, sinon compilation dans un conteneur golang pour ce système.
 if command -v go >/dev/null 2>&1; then
@@ -68,19 +70,19 @@ fi
 
 bloc "TP LevelDB : compilation"
 for o in setup loader query replicator compare; do
-  compiler leveldb-tp "bin/$o" "./cmd/$o" && ok "bin/$o" || echec "compilation de $o"
+  compiler tp-leveldb "bin/$o" "./cmd/$o" && ok "bin/$o" || echec "compilation de $o"
 done
 # Mission 0.3 complétée ici comme le ferait un étudiant.
-python3 -I - "$TMP/leveldb-tp/missions/mission_0_3.go" <<'PY'
+python3 -I - "$TMP/tp-leveldb/missions/mission_0_3.go" <<'PY'
 import sys
 f=sys.argv[1]; s=open(f,encoding='utf-8').read(); a='// Ligne 1: créer la clé'
 assert a in s
 s=s.replace(a,'key := fmt.Sprintf("order:%05d", i)\n        entries[key] = map[string]interface{}{"order_id": key, "amount": 100.0 + float64(i)}')
 open(f,'w',encoding='utf-8').write(s)
 PY
-compiler leveldb-tp bin/mission_0_3 missions/mission_0_3.go || echec "compilation de la mission 0.3"
-compiler leveldb-tp bin/modifier missions/mission_0_4_modify.go || echec "compilation de la mission 0.4"
-cd "$TMP/leveldb-tp" || exit 1
+compiler tp-leveldb bin/mission_0_3 missions/mission_0_3.go || echec "compilation de la mission 0.3"
+compiler tp-leveldb bin/modifier missions/mission_0_4_modify.go || echec "compilation de la mission 0.4"
+cd "$TMP/tp-leveldb" || exit 1
 
 bloc "Mission 0.1 : fichiers après l'initialisation"
 ./bin/setup >/dev/null 2>&1; ls leveldb-stores/node1
@@ -88,7 +90,7 @@ bloc "Mission 0.1 : fichiers après l'initialisation"
 
 bloc "Mission 0.4 : copie, modification, restauration"
 ./bin/mission_0_3 >/dev/null 2>&1 || echec "mission 0.3"
-./bin/loader -csv ./data -limit 1000 >/dev/null 2>&1 || echec "chargement"
+./bin/loader -csv ../donnees -limit 1000 >/dev/null 2>&1 || echec "chargement"
 AVANT=$(./bin/query -count 2>&1); echo "$AVANT"
 ls leveldb-stores/node1/*.ldb >/dev/null 2>&1 && ok "fichiers .ldb présents après le chargement" || echec "aucun fichier .ldb"
 ./bin/setup -snapshot node1 >/dev/null 2>&1
@@ -113,6 +115,7 @@ if [ -z "$SANS_DOCKER" ]; then
     grep -q 'Connexion CouchDB réussie' compare.txt && ok "connexion" || echec "connexion à CouchDB"
     N=$(curl -s "$B/benchmark_test" | grep -o '"doc_count":[0-9]*' | cut -d: -f2); echo "benchmark_test : ${N:-?} documents"
     [ "${N:-0}" -ge 5000 ] && ok "documents écrits dans CouchDB" || echec "moins de 5000 documents"
+    curl -s "$B/benchmark_test/_index" | grep -q '"region"' && ok "index CouchDB sur region" || echec "index CouchDB absent"
   else echec "docker run couchdb-banc (le port 5987 est-il libre ?)"; CREE_B=1; fi
 fi
 
@@ -124,18 +127,12 @@ if [ $CREE_B = 1 ]; then docker rm -f -v couchdb-banc >/dev/null && { ok "docker
 if [ -z "$SANS_DOCKER" ]; then
   bloc "TP CouchDB : compilation"
   for o in setup loader monitor; do
-    compiler couchdb-tp "bin/$o" "./cmd/$o" && ok "bin/$o" || echec "compilation de $o"
+    compiler tp-couchdb "bin/$o" "./cmd/$o" && ok "bin/$o" || echec "compilation de $o"
   done
-  compiler couchdb-tp bin/scenario-a ./cmd/scenario_offline_equipA.go && ok "scenario-a" || echec "scenario-a"
-  compiler couchdb-tp bin/scenario-b ./cmd/scenario_offline_equipB.go && ok "scenario-b" || echec "scenario-b"
-  # Correction indiquée dans le livre
-  python3 -I - "$TMP/couchdb-tp/cmd/cleanup/main.go" <<'PY'
-import sys
-f=sys.argv[1]; s=open(f,encoding='utf-8').read()
-open(f,'w',encoding='utf-8').write(s.replace('node.Name','node.Description'))
-PY
-  compiler couchdb-tp bin/cleanup ./cmd/cleanup && ok "bin/cleanup après correction" || echec "compilation de cleanup"
-  cd "$TMP/couchdb-tp" || exit 1
+  compiler tp-couchdb bin/scenario-a ./cmd/scenario_offline_equipA.go && ok "scenario-a" || echec "scenario-a"
+  compiler tp-couchdb bin/scenario-b ./cmd/scenario_offline_equipB.go && ok "scenario-b" || echec "scenario-b"
+  compiler tp-couchdb bin/cleanup ./cmd/cleanup && ok "bin/cleanup" || echec "compilation de cleanup"
+  cd "$TMP/tp-couchdb" || exit 1
 
   bloc "TP CouchDB : grappe de quatre nœuds"
   if COMPOSE up -d; then
@@ -143,12 +140,13 @@ PY
     for p in 5987 5988 5989 5990; do
       attendre "http://admin:ecommerce2024@localhost:$p/" && ok "nœud sur le port $p" || echec "nœud sur le port $p"
     done
+    docker port couchdb-na-1 | grep -q '0\.0\.0\.0' && echec "grappe publiée sur toutes les interfaces" || ok "grappe limitée à 127.0.0.1"
     ./bin/setup -mode setup > setup.txt 2>&1; R=$?; tail -15 setup.txt
     [ $R = 0 ] && grep -q 'terminee avec succes' setup.txt && ok "setup -mode setup" || { echec "setup -mode setup"; grep -i -m10 'erreur\|echec' setup.txt; }
     ./bin/setup -mode verify > verify.txt 2>&1; R=$?; tail -15 verify.txt
     [ $R = 0 ] && ok "setup -mode verify" || echec "setup -mode verify"
     # Extrait de 500 lignes par fichier, pour que la vérification reste courte.
-    python3 -I - data "$TMP/data500" <<'PY'
+    python3 -I - "$TMP/donnees" "$TMP/data500" <<'PY'
 import csv,sys,os,itertools
 src,dst=sys.argv[1:3]; os.makedirs(dst,exist_ok=True); csv.field_size_limit(10**7)
 for n in os.listdir(src):

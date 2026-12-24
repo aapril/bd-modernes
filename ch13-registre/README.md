@@ -115,19 +115,15 @@ docker rm -f -v couchdb
 
 ## Travaux pratiques
 
-- LevelDB (section 13.10) : `git clone https://github.com/rodNTprojects/leveldb-tp.git`, puis suivez son README (Go 1.22 ou plus récent). Ce TP utilise goleveldb, une réécriture en Go de LevelDB : la bibliothèque C++ n’est pas nécessaire.
-- CouchDB (section 13.11) : `git clone https://github.com/rodNTprojects/couchdb-tp.git`, puis suivez le fichier TP_IND500_CouchDB.md (Go 1.22 ou plus récent).
+Les deux travaux pratiques sont dans ce dossier. Ils ont été préparés par Rodrigue ([rodNTprojects](https://github.com/rodNTprojects)) et sont reproduits ici avec son autorisation. Il faut Go 1.22 ou plus récent.
 
-Problèmes connus, constatés en compilant ces dépôts le 23 décembre 2026 (leveldb-tp 2fd5dd6, couchdb-tp 86b7eaf) :
-- les consignes proposent `make build`, mais aucun des deux dépôts n’a de Makefile : utilisez les commandes `go build` ;
-- dans couchdb-tp, `cmd/cleanup/main.go` (ligne 98) utilise `node.Name`, qui n’existe pas ; remplacez-le par `node.Description` ;
-- dans couchdb-tp, `pkg/conflict/resolver.go` ne compile pas tant que les trois zones « TODO » ne sont pas complétées : c’est voulu ;
-- dans leveldb-tp, `missions/mission_0_2.go` ne compile pas tant qu’elle n’est pas complétée : c’est voulu ;
-- dans leveldb-tp, terminez la mission 0.3 avant la mission 0.4, qui modifie les commandes créées à la mission 0.3.
-- dans leveldb-tp, le tableau final de `bin/compare` indique 10K écritures et 2K lectures, alors qu’il s’agit de 5 000 et de 1 000 avec `-dataset 5000`.
+Extrayez d’abord les données (voir `donnees/SOURCE.md`) :
+```
+unzip -o donnees/olist.zip -d donnees
+```
+Sous Windows (PowerShell) : `Expand-Archive donnees\olist.zip donnees -Force`
 
-Deux autres points, constatés le 24 décembre 2026, sont à corriger par la personne qui maintient les dépôts :
-- dans couchdb-tp, `pkg/cluster/cluster.go`, utilisé par `bin/setup`, configure déjà les 12 réplications (commentaire « SOLUTION COMPLÈTE ») ; aucun programme n’appelle le `config.go` que les étudiants doivent compléter ;
-- dans leveldb-tp, `bin/compare` ne mesure ni la taille sur disque ni la mémoire de CouchDB (valeurs calculées ou fixées dans le code) et ne crée aucun index CouchDB pour le test de recherche.
+- LevelDB (section 13.10) : `cd tp-leveldb`, puis suivez son README. Ce TP utilise goleveldb, une réécriture en Go de LevelDB : la bibliothèque C++ n’est pas nécessaire.
+- CouchDB (section 13.11) : `cd tp-couchdb`, puis suivez le fichier TP_IND500_CouchDB.md. La commande `docker-compose` doit être disponible, et la grappe doit avoir été démarrée sans l’option `-p`.
 
-Dans couchdb-tp, `bin/setup` lance lui-même `docker-compose` : la commande doit être disponible, et la grappe doit avoir été démarrée sans l’option `-p`.
+Zones à compléter par les étudiants, qui empêchent la compilation tant qu’elles ne sont pas remplies : `tp-couchdb/pkg/conflict/resolver.go` et `tp-leveldb/missions/mission_0_2.go`. Terminez la mission 0.3 avant la mission 0.4.
