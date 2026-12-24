@@ -7,6 +7,11 @@ services:
     hostname: kafka
     ports:
       - "127.0.0.1:9092:9092"
+    # volumes nommés : « down -v » les supprime, même après la recréation du conteneur
+    volumes:
+      - kafka-secrets:/etc/kafka/secrets
+      - kafka-donnees:/var/lib/kafka/data
+      - kafka-config:/mnt/shared/config
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -23,3 +28,7 @@ services:
       KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+volumes:
+  kafka-secrets:
+  kafka-donnees:
+  kafka-config:

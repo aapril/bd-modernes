@@ -4,7 +4,7 @@
 
 - Docker Desktop, démarré, avec au moins 4 Go de mémoire (8 Go pour le travail pratique),
 - un JDK 21 et Maven 3.9, ou IntelliJ IDEA, pour les programmes Java des sections 12.4 et 12.5 (dossier java),
-- le serveur PostgreSQL du chapitre 2, pour l’exemple d’insertion par lots de la section 12.4.
+- Python 3.12 ou plus récent, avec la bibliothèque fastavro (pip install -r avro/requirements.txt), pour l’exemple Avro de la section 12.6.1.
 
 Le dépôt utilise l’image apache/kafka:4.4.0 et les bibliothèques kafka-clients et kafka-streams 4.4.0 ; les options --reader-property et --formatter-property des commandes du chapitre exigent Kafka 4.2 ou plus récent.
 
@@ -32,7 +32,7 @@ La commande suivante liste les sujets du courtier ; sur un courtier neuf, la lis
 docker exec -it kafka /opt/kafka/bin/kafka-topics.sh \
        --bootstrap-server localhost:9092 --list
 ```
-Pour les programmes Java, la commande `mvn -q compile` du dossier java doit se terminer sans erreur ; le fichier pom.xml déclare les dépendances kafka-clients, kafka-streams et le pilote PostgreSQL.
+Pour les programmes Java, la commande `mvn -q compile` du dossier java doit se terminer sans erreur ; le fichier pom.xml déclare les dépendances kafka-clients, kafka-streams, jackson-databind et le pilote PostgreSQL.
 
 ## 5. Charger les données
 
@@ -45,7 +45,8 @@ cd java && mvn -q compile
 
 - **le client ne joint pas le courtier** : l’adresse est localhost:9092 depuis le poste, mais kafka:19092 depuis un autre conteneur du même fichier compose,
 - **le courtier s’arrête au démarrage** : Docker Desktop manque de mémoire ; allouez-lui au moins 4 Go,
-- **Maven ne trouve pas les dépendances** : vérifiez la connexion au dépôt Maven Central, ou ouvrez le projet dans IntelliJ IDEA, qui les télécharge.
+- **Maven ne trouve pas les dépendances** : vérifiez la connexion au dépôt Maven Central, ou ouvrez le projet dans IntelliJ IDEA, qui les télécharge,
+- **curl sous Windows PowerShell** : la commande peut désigner un autre programme ; tapez curl.exe.
 
 ## Exécuter les programmes Java (sections 12.4 et 12.5)
 
@@ -74,8 +75,11 @@ PostgreSQL démarre avec wal_level=logical, la base « club » du chapitre 2 et 
 
 Lorsque vous aurez terminé les exemples du chapitre :
 ```
-docker compose down -v
+docker compose -f compose.yaml -f cdc/compose.cdc.yaml \
+       -f avro/compose.registre.yaml down -v
 ```
+Cette commande retire aussi les services ajoutés pour la capture des données modifiées et le registre de schémas. Si vous avez démarré le courtier avec docker run, supprimez-le avec docker rm -f -v kafka.
+
 Le travail pratique se nettoie de la même façon avec son propre fichier docker-compose.yml (section 12.8.4).
 
 ## Avro et registre de schémas (section 12.6.1)

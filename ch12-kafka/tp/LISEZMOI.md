@@ -13,4 +13,4 @@ docker compose up -d
 
 L’image des générateurs n’existe que pour les processeurs Intel (amd64) : sur un Mac à puce Apple, le fichier docker-compose.yml la fait exécuter en émulation (`platform: linux/amd64`), ce qui demande l’option Rosetta de Docker Desktop (Settings, General).
 
-Arrêtez les générateurs lorsque vous ne travaillez pas : ils remplissent peu à peu la mémoire du serveur. `docker compose down` supprime tout le système ; `docker compose up -d` le recrée avec de nouvelles données aléatoires.
+Arrêtez les générateurs lorsque vous ne travaillez pas : ils remplissent peu à peu la mémoire du serveur. `docker compose down -v` supprime tout le système ; `docker compose up -d` le recrée avec de nouvelles données aléatoires.

@@ -5,8 +5,8 @@ services:
     container_name: broker
     hostname : broker
     ports:
-      - "9092:9092"  
-      - "29092:29092"
+      - "127.0.0.1:9092:9092"  
+      - "127.0.0.1:29092:29092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_NODE_ID: 1
@@ -31,7 +31,7 @@ services:
     image: ghcr.io/kafbat/kafka-ui:5f439f3
     container_name: webui
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: kafka
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092

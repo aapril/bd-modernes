@@ -34,7 +34,8 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 > Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
 
 ```
-% docker compose down -v
+% docker compose -f compose.yaml -f cdc/compose.cdc.yaml \
+       -f avro/compose.registre.yaml down -v
 ```
 
 > Le travail pratique se nettoie de la même façon avec son propre fichier docker-compose.yml (section 12.8.4).
@@ -134,6 +135,14 @@ try (KafkaConsumer<String, String> cons = new KafkaConsumer<>(c)) {
 > Le Club Sportif veut afficher en temps réel le nombre d’entrées par site, par tranche de cinq minutes, à partir du sujet passages alimenté par les tourniquets. La topologie suivante filtre les entrées, regroupe les passages par site, compte par fenêtre fixe de cinq minutes et publie le résultat dans…
 
 ```
+public record Passage(int membre, String site, String sens) {
+  public static Serde<Passage> serde() { return SerdeJson.de(Passage.class); }
+}
+```
+
+> La topologie elle-même s’écrit ainsi :
+
+```
 Properties props = new Properties();
 props.put(StreamsConfig.APPLICATION_ID_CONFIG, "occupation-sites");
 props.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
@@ -167,6 +176,16 @@ app.start();
 ## 12.5.5 Jointures
 
 > flux-flux : deux événements qui ont la même clé sont associés s’ils se produisent dans une même fenêtre de temps, par exemple une demande de prix et la réponse correspondante reçue dans les deux minutes.
+
+> La jointure lit la catégorie dans le sujet membres. Deux autres records décrivent les données :
+
+```
+public record Membre(int membre, String categorie) {
+  public static Serde<Membre> serde() { return SerdeJson.de(Membre.class); }
+}
+
+public record PassageEnrichi(Passage passage, String categorie) {}
+```
 
 ```
 KTable<String, Membre> membres = sb.table("membres",
@@ -208,6 +227,15 @@ KStream<String, PassageEnrichi> enrichis = passages
     "transforms.renommer.replacement": "club.public.reservations"
   }
 }
+```
+
+> Les commandes suivantes démarrent PostgreSQL et Kafka Connect, puis enregistrent le connecteur :
+
+```
+% docker compose -f compose.yaml -f cdc/compose.cdc.yaml up -d
+% curl -X POST -H "Content-Type: application/json" \
+       --data-binary @cdc/connecteur-club.json \
+       http://localhost:8083/connectors
 ```
 
 
