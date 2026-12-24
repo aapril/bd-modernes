@@ -31,6 +31,7 @@ func main() {
 	log.Println("Étape 0/6 : Nettoyage des documents existants...")
 	
 	// Supprimer le document s'il existe déjà
+	deleteConflicts(na1Client, "/ecommerce_leads/lead_sync_conflict")
 	deleteExistingDoc(na1Client, "/ecommerce_leads/lead_sync_conflict")
 	
 	// Attendre un peu pour la réplication de la suppression
@@ -194,8 +195,10 @@ func main() {
 	resp, err = na2Client.Put("/ecommerce_leads/lead_sync_conflict", docNA2)
 	if err != nil {
 		log.Printf("Modification NA2: %v", err)
-	} else {
+	} else if resp.StatusCode == 201 {
 		log.Printf("✓ Modification NA2 avec révision originale - Status: %d (CONFLIT CRÉÉ)", resp.StatusCode)
+	} else {
+		log.Printf("Aucun conflit créé - Status: %d (la version de NA1 est déjà arrivée sur NA2 ; relancez le scénario)", resp.StatusCode)
 	}
 
 	// 6. Redémarrer EU1 et attendre synchronisation
@@ -278,6 +281,26 @@ func main() {
 	log.Println("  3. Utilisez le resolver pour résoudre le conflit généré:")
 	log.Println("     Windows: .\\bin\\conflict-resolver.exe -database ecommerce_leads -list")
 	log.Println("     Linux/macOS: ./bin/conflict-resolver -database ecommerce_leads -list")
+}
+
+// deleteConflicts supprime les revisions concurrentes. Sans cela, l'une d'elles
+// devient la revision gagnante apres la suppression et le document existe toujours.
+func deleteConflicts(client *client.Client, path string) {
+	resp, err := client.Get(path + "?conflicts=true")
+	if err != nil {
+		return
+	}
+	var doc struct {
+		Conflicts []string `json:"_conflicts"`
+	}
+	if err := json.Unmarshal(resp.Body, &doc); err != nil {
+		return
+	}
+	for _, rev := range doc.Conflicts {
+		if _, err := client.Delete(path + "?rev=" + rev); err != nil {
+			log.Printf("Erreur suppression de la revision %s: %v", rev, err)
+		}
+	}
 }
 
 // deleteExistingDoc supprime un document s'il existe

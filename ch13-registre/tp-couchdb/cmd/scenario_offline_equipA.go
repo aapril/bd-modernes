@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"log"
 	"os/exec"
+	"strconv"
+	"strings"
 	"time"
 
 	"couchdb-tp/pkg/client"
@@ -26,6 +28,7 @@ func main() {
 	log.Println("Étape 0/6 : Nettoyage des documents existants...")
 	
 	// Supprimer le document s'il existe déjà
+	deleteConflicts(na1Client, "/ecommerce_orders/test_order_conflict")
 	deleteExistingDoc(na1Client, "/ecommerce_orders/test_order_conflict")
 	
 	// Attendre un peu pour la réplication de la suppression
@@ -156,7 +159,13 @@ func main() {
 	// Cela permet d'insérer une révision qui diverge de l'historique existant
 	log.Println("Création d'une révision conflictuelle sur NA2 avec _bulk_docs...")
 	
-	conflictRev := "4-conflictna2" // Numéro de génération identique mais hash différent
+	// Trois générations de plus que le document initial : cette branche gagne sur celle de NA1.
+	parts := strings.SplitN(originalRev, "-", 2)
+	generation, err := strconv.Atoi(parts[0])
+	if err != nil {
+		log.Fatalf("Révision inattendue: %s", originalRev)
+	}
+	conflictRev := fmt.Sprintf("%d-conflictna2", generation+3)
 	
 	conflictDoc := map[string]interface{}{
 		"_id":  "test_order_conflict",
@@ -181,8 +190,8 @@ func main() {
 			"alternative_version": true,
 		},
 		"_revisions": map[string]interface{}{
-			"start": 4,
-			"ids": []string{"conflictna2", "thirdrev", "secondrev", originalRev[2:]},
+			"start": generation + 3,
+			"ids": []string{"conflictna2", "thirdrev", "secondrev", parts[1]},
 		},
 	}
 
@@ -255,6 +264,26 @@ func checkConflicts(client *client.Client, path, nodeName string) {
 func prettyJSON(data interface{}) string {
 	bytes, _ := json.MarshalIndent(data, "", "  ")
 	return string(bytes)
+}
+
+// deleteConflicts supprime les revisions concurrentes. Sans cela, l'une d'elles
+// devient la revision gagnante apres la suppression et le document existe toujours.
+func deleteConflicts(client *client.Client, path string) {
+	resp, err := client.Get(path + "?conflicts=true")
+	if err != nil {
+		return
+	}
+	var doc struct {
+		Conflicts []string `json:"_conflicts"`
+	}
+	if err := json.Unmarshal(resp.Body, &doc); err != nil {
+		return
+	}
+	for _, rev := range doc.Conflicts {
+		if _, err := client.Delete(path + "?rev=" + rev); err != nil {
+			log.Printf("Erreur suppression de la revision %s: %v", rev, err)
+		}
+	}
 }
 
 // deleteExistingDoc supprime un document s'il existe
