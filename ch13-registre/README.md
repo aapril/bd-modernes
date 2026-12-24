@@ -21,8 +21,8 @@ pip install plyvel
 Sous macOS, plyvel doit être compilé avec la bibliothèque LevelDB de Homebrew :
 ```
 brew install leveldb
-CFLAGS="-I$(brew --prefix)/include" \
-  LDFLAGS="-L$(brew --prefix)/lib" pip install plyvel
+CPPFLAGS="-I$(brew --prefix)/include -fno-rtti" \
+  LDFLAGS="-L$(brew --prefix)/lib" pip install --no-cache-dir plyvel
 ```
 
 ## 3. Vérifier l’installation
@@ -39,7 +39,7 @@ Sous macOS, la version affichée est celle de Homebrew.
 
 ## 4. Charger les données
 
-Les exemples de cette section et l’étude de cas de la section 13.9 créent leurs propres bases dans /tmp ; le programme registre.py du dossier reprend l’étude de cas complète, falsification comprise.
+Les exemples de cette section et l’étude de cas de la section 13.9 créent leurs propres bases dans /tmp ; le programme registre.py du dossier reprend l’étude de cas complète, falsifications comprises.
 ```
 python registre.py
 ```
@@ -47,6 +47,7 @@ python registre.py
 ## 5. En cas de problème
 
 - **pip compile plyvel et échoue** : aucune version précompilée ne correspond à votre système ; installez LevelDB (Homebrew ou `sudo apt install libleveldb-dev`), ou utilisez Python 3.12 sous Linux,
+- **« symbol not found … leveldb10ComparatorE » à l’importation** : LevelDB 1.23 est compilée sans l’information de type de C++ (RTTI) ; réinstallez plyvel avec l’option -fno-rtti et --no-cache-dir, comme à la section 2 ([CMakeLists de LevelDB](https://github.com/google/leveldb/blob/1.23/CMakeLists.txt)),
 - **« IO error: lock »** : un autre programme a déjà ouvert la même base ; LevelDB n’accepte qu’un seul processus à la fois.
 
 ## 6. Arrêter et nettoyer

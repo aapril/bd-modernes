@@ -32,8 +32,8 @@ b'julie' b025079c90813d46
 
 ```
 % brew install leveldb
-% CFLAGS="-I$(brew --prefix)/include" \
-  LDFLAGS="-L$(brew --prefix)/lib" pip install plyvel
+% CPPFLAGS="-I$(brew --prefix)/include -fno-rtti" \
+  LDFLAGS="-L$(brew --prefix)/lib" pip install --no-cache-dir plyvel
 ```
 
 > La commande suivante affiche la version de LevelDB utilisée par plyvel :
@@ -48,7 +48,7 @@ b'julie' b025079c90813d46
 1.22
 ```
 
-> Les exemples de cette section et l’étude de cas de la section 13.9 créent leurs propres bases dans /tmp ; le programme registre.py du dossier reprend l’étude de cas complète, falsification comprise.
+> Les exemples de cette section et l’étude de cas de la section 13.9 créent leurs propres bases dans /tmp ; le programme registre.py du dossier reprend l’étude de cas complète, falsifications comprises.
 
 ```
 % python registre.py
@@ -146,9 +146,11 @@ for cle, valeur in db.iterator(prefix=b"tx:"):
 > Reprenons l’exemple du chapitre 1 : un registre des propriétaires successifs de véhicules, où chaque transfert de propriété doit être conservé et où toute altération doit être détectable. Nous construisons ce registre au-dessus de LevelDB, dans un répertoire distinct de celui de la section 13.5, don…
 
 ```
-import hashlib, json, time, plyvel
+import hashlib, json, shutil, time, plyvel
 
-db = plyvel.DB("/tmp/registre_vehicules", create_if_missing=True)
+CHEMIN = "/tmp/registre_vehicules"
+shutil.rmtree(CHEMIN, ignore_errors=True)  # démo : repartir de zéro
+db = plyvel.DB(CHEMIN, create_if_missing=True)
 
 def empreinte(tx: dict) -> str:
     texte = json.dumps(tx, sort_keys=True).encode()
@@ -176,8 +178,9 @@ def ajouter(vin: str, proprietaire: str) -> dict:
 > La fonction ajouter écrit deux clés dans le même lot atomique : l’entrée du journal (tx:), qui ne sera plus jamais modifiée, et l’état courant du véhicule (vin:), qui donne le propriétaire actuel sans relire tout l’historique. C’est exactement la séparation entre le registre et l’état du monde de Hy…
 
 ```
-def verifier() -> bool:
+def verifier(publie: str = None) -> bool:
     attendu = "0" * 64
+    trouve = publie is None
     for cle, val in db.iterator(prefix=b"tx:"):
         tx = json.loads(val)
         h = tx.pop("hash")
@@ -185,11 +188,15 @@ def verifier() -> bool:
             print("Altération détectée à la transaction", tx["no"])
             return False
         attendu = h
-    return True
+        trouve = trouve or h == publie
+    if not trouve:
+        print("Condensé publié introuvable dans le registre")
+    return trouve
 
 ajouter("5YJ3E1EA7JF000001", "Julie Tremblay")
 ajouter("5YJ3E1EA7JF000001", "Minh Nguyen")
-print(verifier())          # True
+publie = dernier()["hash"]     # à publier hors de la base
+print(verifier(publie))        # True
 ```
 
 
