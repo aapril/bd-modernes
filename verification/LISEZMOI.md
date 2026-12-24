@@ -18,3 +18,4 @@ Les conteneurs sont arrêtés après chaque chapitre ; `docker compose down -v` 
 
 Le chapitre 12 (`bash verification/verif_chapitre12.sh`) exécute aussi le travail pratique ; `--sans-tp` l’omet. Maven n’est pas nécessaire : la compilation se fait dans un conteneur.
 Les exercices du chapitre 12 (annexe A17) se vérifient avec `bash verification/verif_annexe_a17.sh`.
+Les travaux pratiques du chapitre 13 se vérifient avec `bash verification/verif_chapitre13_tp.sh` (dépôts clonés dans un dossier temporaire, supprimé à la fin).

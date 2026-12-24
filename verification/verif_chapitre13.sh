@@ -2,13 +2,15 @@
 # Généré pour « Les bases de données modernes ». Exécute les exemples du chapitre
 # tels qu'ils figurent dans le livre et consigne les résultats dans resultats_chapitre13.txt.
 # Usage : depuis le dossier verification du dépôt : ./verif_chapitre13.sh
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
+[ -f ch13-registre/compose.yaml ] || { echo "ch13-registre/compose.yaml introuvable : lancez le script depuis le dépôt."; exit 1; }
 OUT="$(pwd)/verification/resultats_chapitre13.txt"
 exec > >(tee "$OUT") 2>&1
 echo "# Chapitre 13 : CouchDB ; $(date)"; echo "# $(uname -a)"; docker --version
 attendre() { for i in $(seq 1 60); do eval "$1" >/dev/null 2>&1 && return 0; sleep 2; done; echo "!! service non prêt : $1"; }
 bloc() { echo; echo "=================================================================="; echo "== $1"; echo "=================================================================="; }
-cd ch13-registre && docker compose down -v >/dev/null 2>&1; docker compose up -d
+cd ch13-registre || exit 1
+docker compose -f compose.yaml down -v >/dev/null 2>&1; docker compose -f compose.yaml up -d
 export C=http://admin:MotDePasse123@localhost:5984
 attendre "curl -sf $C/"
 bloc "Accueil"; curl -s $C/; echo
