@@ -17,3 +17,4 @@ Le corrigé des défis Neo4j : `./verif_annexe_a3.sh`, qui écrit `resultats_ann
 Les conteneurs sont arrêtés après chaque chapitre ; `docker compose down -v` dans chaque dossier les supprime ensuite.
 
 Le chapitre 12 (`bash verification/verif_chapitre12.sh`) exécute aussi le travail pratique ; `--sans-tp` l’omet. Maven n’est pas nécessaire : la compilation se fait dans un conteneur.
+Les exercices du chapitre 12 (annexe A17) se vérifient avec `bash verification/verif_annexe_a17.sh`.
