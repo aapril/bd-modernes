@@ -32,7 +32,7 @@ La commande suivante liste les sujets du courtier ; sur un courtier neuf, la lis
 docker exec -it kafka /opt/kafka/bin/kafka-topics.sh \
        --bootstrap-server localhost:9092 --list
 ```
-Pour les programmes Java, la commande `mvn -q compile` du dossier java doit se terminer sans erreur ; le fichier pom.xml déclare les dépendances kafka-clients, kafka-streams, jackson-databind et le pilote PostgreSQL.
+Pour les programmes Java, la commande `mvn -q compile` du dossier java doit se terminer sans erreur ; le fichier pom.xml déclare les dépendances kafka-clients, kafka-streams et jackson-databind.
 
 ## 5. Charger les données
 
