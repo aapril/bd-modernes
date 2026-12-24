@@ -2,11 +2,11 @@
 
 ## 1. Prérequis
 
-- Docker Desktop, démarré, avec au moins 4 Go de mémoire,
-- un JDK 21 et Maven 3.9, ou IntelliJ IDEA, pour les programmes Java des sections 12.4 et 12.5,
+- Docker Desktop, démarré, avec au moins 4 Go de mémoire (8 Go pour le travail pratique),
+- un JDK 21 et Maven 3.9, ou IntelliJ IDEA, pour les programmes Java des sections 12.4 et 12.5 (dossier java),
 - le serveur PostgreSQL du chapitre 2, pour l’exemple d’insertion par lots de la section 12.4.
 
-Le dépôt utilise l’image apache/kafka:4.4.0 et les bibliothèques kafka-clients et kafka-streams 4.4.0 ; les commandes du chapitre fonctionnent avec toutes les versions 4.x de Kafka.
+Le dépôt utilise l’image apache/kafka:4.4.0 et les bibliothèques kafka-clients et kafka-streams 4.4.0 ; les options --reader-property et --formatter-property des commandes du chapitre exigent Kafka 4.2 ou plus récent.
 
 ## 2. Installer
 
@@ -43,9 +43,32 @@ cd java && mvn -q compile
 
 ## 6. En cas de problème
 
-- **le client ne joint pas le courtier** : l’adresse est localhost:9092 depuis le poste, mais kafka:9092 depuis un autre conteneur du même fichier compose,
+- **le client ne joint pas le courtier** : l’adresse est localhost:9092 depuis le poste, mais kafka:19092 depuis un autre conteneur du même fichier compose,
 - **le courtier s’arrête au démarrage** : Docker Desktop manque de mémoire ; allouez-lui au moins 4 Go,
 - **Maven ne trouve pas les dépendances** : vérifiez la connexion au dépôt Maven Central, ou ouvrez le projet dans IntelliJ IDEA, qui les télécharge.
+
+## Exécuter les programmes Java (sections 12.4 et 12.5)
+
+Depuis le dossier ch12-kafka/java, après la création des sujets passages et membres :
+
+```bash
+mvn -q compile
+mvn -q exec:java -Dexec.mainClass=Producteur
+```
+
+Remplacez Producteur par Consommateur, Occupation ou Jointure ; ces trois programmes s’arrêtent avec Ctrl+C.
+
+## Capture des données modifiées (section 12.6)
+
+```bash
+docker compose -f compose.yaml -f cdc/compose.cdc.yaml up -d
+curl -X POST -H "Content-Type: application/json" \
+     --data-binary @cdc/connecteur-club.json http://localhost:8083/connectors
+curl http://localhost:8083/connectors/club-postgres/status
+docker compose -f compose.yaml -f cdc/compose.cdc.yaml down -v
+```
+
+PostgreSQL démarre avec wal_level=logical, la base « club » du chapitre 2 et le rôle debezium (cdc/02_debezium.sql). Le mot de passe de cdc/pg.properties est un mot de passe d’exercice.
 
 ## 7. Arrêter et nettoyer
 

@@ -15,3 +15,5 @@ Le chapitre 8 (Chroma) se vérifie sans Docker avec `./verif_chapitre8.sh`, avec
 
 Le corrigé des défis Neo4j : `./verif_annexe_a3.sh`, qui écrit `resultats_annexe_a3.txt`.
 Les conteneurs sont arrêtés après chaque chapitre ; `docker compose down -v` dans chaque dossier les supprime ensuite.
+
+Le chapitre 12 (`bash verification/verif_chapitre12.sh`) exécute aussi le travail pratique ; `--sans-tp` l’omet. Maven n’est pas nécessaire : la compilation se fait dans un conteneur.

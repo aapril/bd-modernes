@@ -35,7 +35,7 @@ bloc "Exemples de messages (un par sujet)"
 for t in newOrder orderReview transporterLocation; do
   echo "--- $t"
   docker exec broker $K/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic $t \
-    --from-beginning --max-messages 1 --property print.key=true --timeout-ms 15000 2>/dev/null | cut -c1-400
+    --from-beginning --max-messages 1 --formatter-property print.key=true --timeout-ms 15000 2>/dev/null | cut -c1-400
 done
 
 bloc "Lecture des flux avec les modèles fournis (Kafka Streams, 30 secondes)"
@@ -89,14 +89,14 @@ OID=$(printf '%s' "$CMD" | python3 -c "import sys,json; print(json.load(sys.stdi
 TID=$(printf '%s' "$TR" | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
 echo "commande : $OID ; livreur : $TID"
 REQ="{\"orderId\":\"$OID\",\"transporterId\":\"$TID\",\"deliverySpecs\":{\"totalWeight\":4.5,\"maxDepth\":8,\"maxWidth\":8,\"maxHeight\":30}}"
-echo "$OID|$REQ" | docker exec -i broker $K/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic shippingQuoteRequest --property parse.key=true --property key.separator='|'
+echo "$OID|$REQ" | docker exec -i broker $K/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic shippingQuoteRequest --reader-property parse.key=true --reader-property key.separator='|'
 sleep 10
 echo "--- réponse dans shippingQuoteResponse"
 REP=$(docker exec broker $K/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic shippingQuoteResponse --from-beginning --max-messages 1 --timeout-ms 20000 2>/dev/null)
 echo "$REP"
 PRIX=$(printf '%s' "$REP" | python3 -c "import sys,json; print(json.load(sys.stdin)['quotePrice'])" 2>/dev/null)
 CONF="{\"orderId\":\"$OID\",\"transporterId\":\"$TID\",\"quotePrice\":${PRIX:-0},\"quoteStatus\":\"ACCEPT\"}"
-echo "$OID|$CONF" | docker exec -i broker $K/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic shippingQuoteConfirmation --property parse.key=true --property key.separator='|'
+echo "$OID|$CONF" | docker exec -i broker $K/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic shippingQuoteConfirmation --reader-property parse.key=true --reader-property key.separator='|'
 sleep 5
 echo "--- console de shipping_listener (dernières lignes)"
 docker logs --tail 15 shipping_listener 2>&1

@@ -1,0 +1,37 @@
+# Ajoute PostgreSQL (journal logique) et Kafka Connect avec Debezium au courtier.
+# Depuis le dossier ch12-kafka :
+#   docker compose -f compose.yaml -f cdc/compose.cdc.yaml up -d
+services:
+  postgres:
+    image: postgres:18
+    container_name: pg-cdc
+    command: postgres -c wal_level=logical
+    environment:
+      POSTGRES_PASSWORD: MotDePasse123
+    volumes:
+      - ../ch02-postgresql/donnees/01_club_sportif.sql:/docker-entrypoint-initdb.d/01_club_sportif.sql:ro
+      - ./cdc/02_debezium.sql:/docker-entrypoint-initdb.d/02_debezium.sql:ro
+  connect:
+    image: quay.io/debezium/connect:3.8.0.Final
+    container_name: connect
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      - kafka
+      - postgres
+    environment:
+      BOOTSTRAP_SERVERS: kafka:19092
+      GROUP_ID: connect-club
+      CONFIG_STORAGE_TOPIC: connect-configs
+      OFFSET_STORAGE_TOPIC: connect-offsets
+      STATUS_STORAGE_TOPIC: connect-status
+      # messages JSON sans le schéma, plus faciles à lire
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_CONFIG_PROVIDERS: file
+      CONNECT_CONFIG_PROVIDERS_FILE_CLASS: org.apache.kafka.common.config.provider.FileConfigProvider
+    volumes:
+      - ./cdc/pg.properties:/secrets/pg.properties:ro

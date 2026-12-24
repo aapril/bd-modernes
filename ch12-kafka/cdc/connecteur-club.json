@@ -1,0 +1,20 @@
+{
+  "name": "club-postgres",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "${file:/secrets/pg.properties:mdp}",
+    "database.dbname": "club",
+    "plugin.name": "pgoutput",
+    "publication.name": "dbz_publication",
+    "publication.autocreate.mode": "disabled",
+    "topic.prefix": "club",
+    "table.include.list": "public.réservations,public.membres",
+    "transforms": "renommer",
+    "transforms.renommer.type": "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.renommer.regex": "club\\.public\\.r.+servations",
+    "transforms.renommer.replacement": "club.public.reservations"
+  }
+}

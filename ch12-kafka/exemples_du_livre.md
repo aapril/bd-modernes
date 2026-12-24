@@ -91,7 +91,8 @@ p.put(ProducerConfig.ACKS_CONFIG, "all");
 p.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
 
 try (KafkaProducer<String, String> prod = new KafkaProducer<>(p)) {
-  String json = "{\"membre\":27,\"site\":\"Centre-ville\"}";
+  String json =
+      "{\"membre\":27,\"site\":\"Centre-ville\",\"sens\":\"ENTREE\"}";
   prod.send(new ProducerRecord<>("passages", "27", json),
       (meta, err) -> {
         if (err != null) err.printStackTrace();
@@ -196,8 +197,15 @@ KStream<String, PassageEnrichi> enrichis = passages
     "database.password": "${file:/secrets/pg.properties:mdp}",
     "database.dbname": "club",
     "plugin.name": "pgoutput",
+    "publication.name": "dbz_publication",
+    "publication.autocreate.mode": "disabled",
     "topic.prefix": "club",
-    "table.include.list": "public.reservations,public.membres"
+    "table.include.list": "public.réservations,public.membres",
+    "transforms": "renommer",
+    "transforms.renommer.type":
+        "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.renommer.regex": "club\\.public\\.r.+servations",
+    "transforms.renommer.replacement": "club.public.reservations"
   }
 }
 ```
