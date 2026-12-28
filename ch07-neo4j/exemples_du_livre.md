@@ -643,7 +643,7 @@ CREATE ALIAS ventes.ameriques FOR DATABASE `ventes-am`;
 CREATE ALIAS ventes.europe FOR DATABASE `ventes-eu`;
 
 UNWIND graph.names() AS g
-CALL {
+CALL () {
   USE graph.byName(g)
   MATCH (c:Customer)-[:PLACED]->(o:Order)
   RETURN c.customer_id AS client, o.total AS total

@@ -122,7 +122,7 @@ Le TP se base sur un modèle e-commerce SQL : `customers`, `geolocation`,
     │   └── conflict/resolver.go           # Résolution conflits
     └── bin/                               # Binaires compilés
 
-## Étape 0 : Configuration Cluster Distribué (25 points)
+## Étape 0 : Configuration Cluster Distribué
 
 ### **Objectifs**
 
@@ -193,7 +193,7 @@ nœuds (NA1 ↔ NA2).
   - 4 bases de données répliquées sur chaque nœud
   - Légende des types de réplication
 
-## Étape 1 : Chargement et Structuration des Registres (30 points)
+## Étape 1 : Chargement et Structuration des Registres
 
 ### **Objectifs**
 
@@ -352,7 +352,7 @@ CSV en registres enrichis.
   chaque registre
 - **Preuve de cohérence** : Les 4 nœuds contiennent les mêmes données
 
-## Étape 2 : Vues d\'Audit et Traçabilité avec Scénarios Offline (30 points)
+## Étape 2 : Vues d\'Audit et Traçabilité avec Scénarios Offline
 
 ### **Objectifs**
 
@@ -361,7 +361,7 @@ CSV en registres enrichis.
 - Analyser la traçabilité et détecter les conflits
 - Résoudre les conflits automatiquement
 
-### **Phase 2A : Scénarios Offline par Équipe (10 points)**
+### **Phase 2A : Scénarios Offline par Équipe**
 
 #### **Compilation des scénarios**
 
@@ -435,7 +435,7 @@ lister les conflits qui ont été créés par les scénarios pour chaque
     .\bin\conflict-resolver.exe -database ecommerce_orders -doc test_order_conflict
     .\bin\conflict-resolver.exe -database ecommerce_leads -doc lead_sync_conflict
 
-### **Phase 2B : Vues d\'Audit et Traçabilité (20 points)**
+### **Phase 2B : Vues d\'Audit et Traçabilité**
 
 **Important** : Créer les vues dans **Fauxton** (interface web CouchDB).
 
@@ -649,7 +649,7 @@ Tous systèmes (curl disponible nativement) :
 - **Tests curl** : Résultats avant/après scénarios
 - **Analyse** : explication de chaque requête et du resultat de son test
 
-## Étape 3 : Optimisation pour Registres Distribués (15 points)
+## Étape 3 : Optimisation pour Registres Distribués
 
 ### **Objectifs**
 
@@ -770,21 +770,21 @@ curl -w \"\\nVue optimisée AP1: %{time_total}s\\n\"
 
 ## Livrables Finaux
 
-### Étape 0 (25 points)
+### Étape 0
 
 cluster.go complété (10 réplications)\
 4 captures Fauxton avec bases créées\
 Sortie de la commande verify\
 Schéma d'architecture détaillé
 
-### Étape 1 (30 points)
+### Étape 1
 
 Tableaux statistiques de chargement\
 4 exemples de documents JSON\
 Tableau de mapping SQL → NoSQL\
 Preuve de cohérence (curl ou captures)
 
-### Étape 2 (30 points)
+### Étape 2
 
 Logs d'exécution du scénario\
 Code resolver.go complété\
@@ -792,7 +792,7 @@ Code resolver.go complété\
 Résultats des tests curl\
 Rapport d'analyse des resultats
 
-### Étape 3 (15 points)
+### Étape 3
 
 Mesures de performance initiales\
 Code/Index d'optimisation\

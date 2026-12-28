@@ -73,9 +73,9 @@ l\'option `-``limit` :
     # Windows:
     .\bin\loader.exe -csv ../donnees -limit 1000
 
-## Étape 0 : Découverte et Opérations de Base (25 points)
+## Étape 0 : Découverte et Opérations de Base
 
-### Mission 0.1 : Comprendre l\'architecture LevelDB (5 points)
+### Mission 0.1 : Comprendre l\'architecture LevelDB
 
 **Objectif**: Observer comment LevelDB stocke les données (LSM-tree).
 
@@ -117,7 +117,7 @@ l\'option `-``limit` :
 3.  **Compaction**: Que se passe-t-il quand il y a trop de fichiers
     `.``ldb`?
 
-### Mission 0.2 : PUT/GET avec intégrité (5 points)
+### Mission 0.2 : PUT/GET avec intégrité
 
 **Objectif**: Insérer et lire une donnée avec hash SHA-256.
 
@@ -133,7 +133,7 @@ l\'option `-``limit` :
 
 **Livrable 0.2**: Code complété + copie de la sortie du programme.
 
-### Mission 0.3 : Batch atomique (5 points)
+### Mission 0.3 : Batch atomique
 
 **Objectif**: Comprendre les transactions atomiques (tout ou rien).
 
@@ -154,7 +154,7 @@ l\'option `-``limit` :
     partiel?)
 3.  Comparez avec CouchDB `_``bulk_docs`: quelle différence?
 
-### Mission 0.4 : Snapshot et restauration (10 points)
+### Mission 0.4 : Snapshot et restauration
 
 **Objectif**: Comprendre comment LevelDB peut être sauvegardé et
 restauré.
@@ -231,9 +231,9 @@ fichier mission_0_4_modify.go qui a été fournit
 - Question: **En quoi les snapshots LevelDB diffèrent-ils des révisions
   CouchDB?**
 
-## Étape 1 : Concepts Avancés et Comparaison (25 points)
+## Étape 1 : Concepts Avancés et Comparaison
 
-### Mission 1.1 : Indexation secondaire (10 points)
+### Mission 1.1 : Indexation secondaire
 
 **Objectif**: Comprendre comment implémenter un index secondaire dans
 LevelDB.
@@ -267,7 +267,7 @@ AP).
 3.  En CouchDB, comment fait-on la même chose? (Comparez les techniques
     d\'indexation)
 
-### Mission 1.2 : Réplication manuelle (5 points)
+### Mission 1.2 : Réplication manuelle
 
 **Objectif**: Comprendre pourquoi la réplication distribuée est
 complexe.
@@ -319,7 +319,7 @@ complexe.
 3.  En quoi cette approche diffère-t-elle de la réplication CouchDB?
 4.  Comment CouchDB gère-t-il les conflits de réplication?
 
-### Mission 1.3 : Compaction manuelle (5 points)
+### Mission 1.3 : Compaction manuelle
 
 **Objectif**: Observer comment LevelDB fusionne ses fichiers SSTable.
 
@@ -392,7 +392,7 @@ complexe.
 - Explication: **Pourquoi la compaction améliore-t-elle les
   performances?**
 
-### Mission 1.4 : Benchmark et analyse (5 points)
+### Mission 1.4 : Benchmark et analyse
 
 **Objectif**: Comparer quantitativement LevelDB vs CouchDB.
 
@@ -466,14 +466,14 @@ Répondez aux questions suivantes:
 
 ## 📦 Livrables finaux
 
-### Étape 0 (25 points)
+### Étape 0
 
 - Livrable 0.1: Réponses questions architecture LSM
 - Livrable 0.2: Code complété + sortie programme
 - Livrable 0.3: Code complété + réponses questions
 - Livrable 0.4: Captures snapshot + explication différence CouchDB
 
-### Étape 1 (25 points)
+### Étape 1
 
 - Livrable 1.1: Code indexation + réponses questions
 - Livrable 1.2: Log réplication + analyse conflits
@@ -482,32 +482,30 @@ Répondez aux questions suivantes:
 
 ## 🎓 Critères d\'évaluation
 
-  --------------------------------------------------
-  Critère             Points   Détails
-  ------------------- -------- ---------------------
-  **Compréhension     5        Questions
-  LSM-tree**                   architecture
+  -----------------------------------------
+  Critère             Détails
+  ------------------- ---------------------
+  **Compréhension     Questions
+  LSM-tree**          architecture
 
-  **Opérations de     10       PUT/GET/Batch
-  base**                       fonctionnels
+  **Opérations de     PUT/GET/Batch
+  base**              fonctionnels
 
-  **Snapshots**       10       Backup/restore +
-                               analyse
+  **Snapshots**       Backup/restore +
+                      analyse
 
-  **Indexation        10       Code + compréhension
-  secondaire**                 
+  **Indexation        Code + compréhension
+  secondaire**
 
-  **Réplication       5        Analyse complexité
-  manuelle**                   
+  **Réplication       Analyse complexité
+  manuelle**
 
-  **Compaction**      5        Observation +
-                               explication
+  **Compaction**      Observation +
+                      explication
 
-  **Analyse           5        Document qualité
-  comparative**                
-
-  **TOTAL**           **50**   
-  --------------------------------------------------
+  **Analyse           Document qualité
+  comparative**
+  -----------------------------------------
 
 ## 💡 Conseils
 

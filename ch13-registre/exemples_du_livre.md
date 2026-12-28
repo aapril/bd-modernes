@@ -193,8 +193,8 @@ def verifier(publie: str = None) -> bool:
         print("Condensé publié introuvable dans le registre")
     return trouve
 
-ajouter("5YJ3E1EA7JF000001", "Julie Tremblay")
-ajouter("5YJ3E1EA7JF000001", "Minh Nguyen")
+ajouter("5YJ3E1EA7JF000001", "PROP-0027")
+ajouter("5YJ3E1EA7JF000001", "PROP-0044")
 publie = dernier()["hash"]     # à publier hors de la base
 print(verifier(publie))        # True
 ```
@@ -270,7 +270,7 @@ data/
 ```
 
 
-## Mission 0.1 : comprendre l’architecture de LevelDB (5 points)
+## Mission 0.1 : comprendre l’architecture de LevelDB
 
 > Action:
 
@@ -304,7 +304,7 @@ dir /S leveldb-stores\node1
 ```
 
 
-## Mission 0.2 : PUT et GET avec intégrité (5 points)
+## Mission 0.2 : PUT et GET avec intégrité
 
 > Test:
 
@@ -317,7 +317,7 @@ go run missions\mission_0_2.go
 ```
 
 
-## Mission 0.3 : lot atomique (5 points)
+## Mission 0.3 : lot atomique
 
 > Test:
 
@@ -330,7 +330,7 @@ go run missions\mission_0_3.go
 ```
 
 
-## Mission 0.4 : instantané et restauration (10 points)
+## Mission 0.4 : instantané et restauration
 
 > Action:
 
@@ -398,7 +398,7 @@ go run missions\mission_0_4_modify.go
 ```
 
 
-## Mission 1.1 : indexation secondaire (10 points)
+## Mission 1.1 : indexation secondaire
 
 > Test:
 
@@ -421,7 +421,7 @@ go run missions\mission_1_1.go
 ```
 
 
-## Mission 1.2 : réplication manuelle (5 points)
+## Mission 1.2 : réplication manuelle
 
 > Expérience 1 : Réplication simple
 
@@ -464,7 +464,7 @@ go run missions\test_conflict.go
 ```
 
 
-## Mission 1.3 : compactage manuel (5 points)
+## Mission 1.3 : compactage manuel
 
 > Action:
 
@@ -533,7 +533,7 @@ dir leveldb-stores\node1\*.ldb
 ```
 
 
-## Mission 1.4 : banc d’essai et analyse (5 points)
+## Mission 1.4 : banc d’essai et analyse
 
 > <!-- -->
 
@@ -815,7 +815,7 @@ go build -o bin/setup ./cmd/setup
 ```
 
 
-## Phase 2A : scénarios hors ligne par équipe (15 points)
+## Phase 2A : scénarios hors ligne par équipe
 
 > Windows :
 

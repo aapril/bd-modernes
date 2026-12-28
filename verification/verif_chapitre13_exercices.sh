@@ -55,7 +55,7 @@ print(historique("5YJ3E1EA7JF000001"))
 PY
 } > "$T/ex132.py"
 R2="$("$V/bin/python" "$T/ex132.py" 2>&1 | tail -1)"; echo "$R2"
-verifie "liste des propriétaires" "['Julie Tremblay', 'Minh Nguyen']" "$R2"
+verifie "liste des propriétaires" "['PROP-0027', 'PROP-0044']" "$R2"
 rm -rf /tmp/registre_vehicules
 
 bloc "Exercice 13.3 : conflit de réplication"

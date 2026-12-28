@@ -724,6 +724,109 @@ ORDER  BY c.niveau;
 ```
 
 
+## 2.4.11 Les fonctions de fenêtrage (OVER)
+
+> La clause OVER décrit la fenêtre. PARTITION BY sépare les lignes en groupes, et ORDER BY les ordonne à l’intérieur de chaque groupe. La requête suivante classe les activités de chaque mois et compare chacune avec son mois précédent :
+
+```
+WITH totaux AS (
+  SELECT a.nom,
+         date_trunc('month', r.temps_de_début)::date AS mois,
+         SUM(r.emplacement) AS demi_heures
+  FROM   réservations r
+  JOIN   activités a ON a.numéro_activité = r.numéro_activité
+  WHERE  r.temps_de_début < '2023-10-01'
+  GROUP  BY a.nom, mois
+)
+SELECT nom, mois, demi_heures,
+       RANK() OVER (PARTITION BY mois
+                    ORDER BY demi_heures DESC) AS rang,
+       demi_heures - LAG(demi_heures)
+           OVER (PARTITION BY nom ORDER BY mois) AS écart
+FROM   totaux
+ORDER  BY mois, rang, nom;
+```
+
+> Voici les cinq premières lignes du mois d’août 2023 :
+
+```
+         nom          |    mois    | demi_heures | rang | écart
+----------------------+------------+-------------+------+-------
+ Salle de Massage 1   | 2023-08-01 |         492 |    1 |   228
+ Terrain de Tennis 2  | 2023-08-01 |         483 |    2 |   276
+ Terrain de Badminton | 2023-08-01 |         459 |    3 |   279
+ Terrain de Tennis 1  | 2023-08-01 |         459 |    3 |   189
+ Terrain de Squash    | 2023-08-01 |         400 |    5 |   236
+```
+
+## 2.4.12 Les vues (CREATE VIEW)
+
+> Une vue est une requête enregistrée sous un nom. Elle ne contient pas de données : PostgreSQL exécute la requête chaque fois que la vue est interrogée. Elle évite de recopier un calcul, comme celui du revenu, dans plusieurs programmes :
+
+```
+CREATE VIEW revenus_activités AS
+SELECT a.numéro_activité, a.nom,
+       SUM(CASE WHEN r.numéro_membre = 0
+                THEN a.coût_pour_invités
+                ELSE a.coût_pour_membre END
+           * r.emplacement) AS revenu
+FROM   activités a
+JOIN   réservations r ON r.numéro_activité = a.numéro_activité
+GROUP  BY a.numéro_activité, a.nom;
+```
+
+> On l’interroge ensuite comme une table :
+
+```
+SELECT nom, revenu
+FROM   revenus_activités
+ORDER  BY revenu DESC
+LIMIT  3;
+         nom         | revenu
+---------------------+--------
+ Salle de Massage 1  |  72540
+ Salle de Massage 2  |  15810
+ Terrain de Tennis 2 |  14310
+```
+
+## 2.4.13 Les index et le plan d’exécution (CREATE INDEX et EXPLAIN)
+
+> La commande EXPLAIN ANALYZE exécute une requête et montre comment PostgreSQL a trouvé les lignes :
+
+```
+EXPLAIN ANALYZE
+SELECT *
+FROM   réservations
+WHERE  numéro_membre = 27
+AND    temps_de_début >= '2023-09-01'
+ORDER  BY temps_de_début;
+```
+
+> Dans le plan, abrégé ici, Seq Scan signifie que toute la table a été lue. Pour garder 20 lignes, PostgreSQL en a écarté 4 024 :
+
+```
+Sort (actual rows=20)
+  ->  Seq Scan on réservations (actual rows=20)
+        Rows Removed by Filter: 4024
+```
+
+> Créons un index qui correspond à la condition, puis exécutons de nouveau la requête :
+
+```
+CREATE INDEX réservations_membre_début
+    ON réservations (numéro_membre, temps_de_début);
+ANALYZE réservations;
+```
+
+> Le plan devient :
+
+```
+Sort (actual rows=20)
+  ->  Bitmap Heap Scan on réservations (actual rows=20)
+        ->  Bitmap Index Scan on réservations_membre_début
+```
+
+
 ## 2.5.2 Modification de lignes dans une table (UPDATE)
 
 > Nous avons commis une erreur lors de l’introduction des données relatives au deuxième terrain de tennis. La mise de fonds initiale était de 10000 au lieu de 8000.

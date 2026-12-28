@@ -40,8 +40,8 @@ def verifier(publie: str = None) -> bool:
         print("Condensé publié introuvable dans le registre")
     return trouve
 
-ajouter("5YJ3E1EA7JF000001", "Julie Tremblay")
-ajouter("5YJ3E1EA7JF000001", "Minh Nguyen")
+ajouter("5YJ3E1EA7JF000001", "PROP-0027")
+ajouter("5YJ3E1EA7JF000001", "PROP-0044")
 publie = dernier()["hash"]     # à publier hors de la base
 print(verifier(publie))        # True
 
