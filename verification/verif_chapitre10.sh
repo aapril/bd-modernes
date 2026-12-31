@@ -1,6 +1,6 @@
 #!/bin/bash
 # Vérification du chapitre 10 : exécute les exemples du livre et enregistre les sorties.
-# Prérequis : Docker Desktop démarré, uv et Git.
+# Prérequis : Docker Desktop démarré ; uv (section 10.8.1) pour la partie Dagster, omise s'il est absent.
 # Usage : depuis le dossier verification du dépôt : ./verif_chapitre10.sh
 # Le script travaille dans ~/essai_ch10 et dans des conteneurs d'essai ; il ne touche pas à pg-club.
 # Résultat : verification/resultats_chapitre10.txt
@@ -11,7 +11,6 @@ PG=essai-ch10-pg
 SORTIE="$DEPOT/verification/resultats_chapitre10.txt"
 
 [ -f "$DEPOT/ch10-dagster/compose.yaml" ] || { echo "ERREUR : dépôt introuvable dans $DEPOT"; exit 1; }
-command -v uv >/dev/null || { echo "ERREUR : uv n'est pas installé (voir la section 10.8.1)."; exit 1; }
 docker info >/dev/null 2>&1 || { echo "ERREUR : démarrez Docker Desktop, puis relancez."; exit 1; }
 if [ -e "$TRAVAIL" ] && [ ! -e "$TRAVAIL/.essai_chapitre10" ]; then echo "ERREUR : $TRAVAIL existe déjà et n'a pas été créé par ce script."; exit 1; fi
 if docker ps -a --format '{{.Names}}' | grep -qx citus; then echo "ERREUR : un conteneur « citus » existe déjà. Le script le supprimerait à la fin : retirez-le d'abord (docker rm -f -v citus) s'il ne contient rien à conserver."; exit 1; fi
@@ -25,7 +24,7 @@ attendre() { for i in $(seq 1 90); do docker exec "$1" pg_isready -h 127.0.0.1 -
 
 titre "Environnement"
 sw_vers 2>/dev/null | head -2
-uv --version
+uv --version 2>/dev/null || echo "uv absent"
 docker --version
 
 titre "PostgreSQL 18 d'essai avec la base club (chapitre 2)"
@@ -96,6 +95,12 @@ EXPLAIN (COSTS OFF)
 SELECT COUNT(*) FROM réservations;
 FIN_SQL
 ( cd "$DEPOT/ch10-dagster" && docker compose down -v )
+
+if ! command -v uv >/dev/null; then
+  titre "Fin (uv n'est pas installé : la partie Dagster, sections 10.8 et 10.9, a été omise)"
+  docker rm -f -v $PG >/dev/null
+  echo "Fichier écrit : $SORTIE"; exit 0
+fi
 
 titre "10.8.2 Créer le projet"
 cd "$TRAVAIL"

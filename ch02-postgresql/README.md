@@ -67,3 +67,7 @@ docker compose stop      # arrête, sans rien perdre
 docker compose down -v   # supprime aussi les données
 ```
 Les chapitres 3, 4, 10 et 11 réutilisent ce serveur : arrêtez-le plutôt que de le supprimer.
+
+## Sources et licences
+
+Les données du Club Sportif sont adaptées de [PostgreSQL Exercises](https://pgexercises.com/), d’Alisdair Owens (licence de type BSD). Les questions et les requêtes adaptées de ce site sont offertes sous licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr). Nous avons traduit les noms et décalé les dates en 2023.

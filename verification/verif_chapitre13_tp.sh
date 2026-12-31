@@ -5,6 +5,7 @@
 # à un conteneur qui existait avant lui et ne supprime que ce qu'il a créé.
 # SANS_DOCKER=1 : ne vérifie que les outils LevelDB.
 cd "$(dirname "$0")/.." || exit 1
+export COMPOSE_PROGRESS=quiet
 [ -f ch13-registre/compose.yaml ] || { echo "Dépôt bd-modernes introuvable."; exit 1; }
 OUT="$(pwd)/verification/resultats_chapitre13_tp.txt"
 exec > >(tee "$OUT") 2>&1
@@ -15,7 +16,7 @@ ok()    { echo "  OK    $1"; }
 echec() { echo "  ÉCHEC $1"; ECHECS=$((ECHECS+1)); }
 bloc()  { echo; echo "== $1"; }
 TMP=$(mktemp -d /tmp/verif13tp.XXXXXX) || exit 1
-# Nom de projet par défaut (« docker »), comme dans le livre : bin/setup relance lui-même docker-compose.
+# Nom de projet par défaut (« docker »), comme dans le livre : bin/setup relance lui-même docker compose.
 COMPOSE() { docker compose -f "$TMP/tp-couchdb/docker/docker-compose-cluster.yml" "$@"; }
 menage() {
   [ $CREE_C = 1 ] && docker rm -f -v couchdb >/dev/null 2>&1

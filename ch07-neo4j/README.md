@@ -32,11 +32,10 @@ Neo4j Browser est accessible à l’adresse http://localhost:7474 (section 7.3.4
 
 ## 4. Charger les données
 
-Le graphe de commerce électronique de l’étude de cas TechMarket est chargé à partir des fichiers CSV du jeu de données public Olist. Ces fichiers et le script de chargement se trouvent dans deux dépôts du cours. Le préfixe :auto, propre à Neo4j Browser, est retiré avant l’exécution avec cypher-shell. Le chargement dure environ une minute :
+Le graphe de commerce électronique de l’étude de cas TechMarket est chargé à partir des fichiers CSV du jeu de données public Olist. Les fichiers CSV se trouvent dans ce dépôt (ch13-registre/donnees/olist.zip) et le script de chargement, dans un autre dépôt du cours. À partir du dossier ch07-neo4j, décompressez les fichiers dans le dossier import, puis exécutez le script. Le préfixe :auto, propre à Neo4j Browser, est retiré avant l’exécution avec cypher-shell. Le chargement dure environ une minute :
 ```
-git clone https://github.com/rodNTprojects/leveldb-tp.git
 git clone https://github.com/rodNTprojects/Neo4j_projet.git
-cp leveldb-tp/data/*.csv import/
+unzip -o ../ch13-registre/donnees/olist.zip -d import/
 sed 's/^:auto //' Neo4j_projet/script_chargement.cypher \
     | docker exec -i neo4j cypher-shell -u neo4j -p MotDePasse123
 ```
@@ -44,7 +43,7 @@ sed 's/^:auto //' Neo4j_projet/script_chargement.cypher \
 ## 5. En cas de problème
 
 - **LOAD CSV ne trouve pas le fichier** : le fichier doit se trouver dans le dossier import, et l’adresse s’écrit file:///nom.csv ;
-- **le chargement s’arrête sur order_reviews.csv** : la copie des fichiers est périmée ; mettez à jour le dépôt leveldb-tp et recopiez les fichiers ;
+- **le chargement s’arrête sur order_reviews.csv** : la copie des fichiers est périmée ; mettez à jour ce dépôt (`git pull`) et décompressez de nouveau olist.zip ;
 - **le chargement manque de mémoire** : augmentez la mémoire allouée à Docker Desktop à au moins 4 Go ;
 - **le mot de passe est refusé** : il est fixé au premier démarrage ; supprimez le volume avec `docker compose down -v` pour en changer.
 

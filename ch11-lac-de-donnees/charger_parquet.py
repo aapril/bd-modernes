@@ -1,4 +1,4 @@
-"""Section 11.5.3 : charger un fichier Parquet dans PostgreSQL."""
+"""Section 11.5.2 : charger un fichier Parquet dans PostgreSQL."""
 import os
 from pathlib import Path
 

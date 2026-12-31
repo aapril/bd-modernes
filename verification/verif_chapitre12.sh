@@ -4,6 +4,7 @@
 # Prérequis : Docker Desktop (8 Go) et uv. Maven n'est pas nécessaire.
 # Usage : bash verification/verif_chapitre12.sh   (option : --sans-tp)
 cd "$(dirname "$0")/.."
+export COMPOSE_PROGRESS=quiet
 RACINE="$(pwd)"
 OUT="$RACINE/verification/resultats_chapitre12.txt"
 exec > >(tee "$OUT") 2>&1
@@ -85,7 +86,7 @@ $CDC down -v >/dev/null 2>&1
 bloc "12.6.1 Avro et registre de schémas"
 $REG up -d
 attendre "curl -sf http://localhost:8081/subjects"
-uv run --no-project --with-requirements avro/requirements.txt python avro/demo_avro.py --registre
+uv run --python 3.12 --no-project --with-requirements avro/requirements.txt python avro/demo_avro.py --registre
 $REG down -v >/dev/null 2>&1
 
 cd "$RACINE"

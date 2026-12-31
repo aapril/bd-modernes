@@ -445,6 +445,36 @@ const chargeurActivites = () => new DataLoader(async (ids) => {
 ```
 
 
+## 3.8.5 API REST générées à partir de la base de données
+
+> L’essai suivant utilise le conteneur pg-club et le rôle en lecture seule agent_lecture, créé à la section 3.13.2 (script agent-mcp/role_agent.sql). La première commande lance PostgREST, qui reste actif dans son terminal :
+
+```
+docker run --rm --name prest -p 127.0.0.1:3000:3000 \
+  -e PGRST_DB_URI="postgres://agent_lecture:MotDePasse123@host.docker.internal:5432/club" \
+  -e PGRST_DB_SCHEMAS=public \
+  -e PGRST_DB_ANON_ROLE=agent_lecture \
+  -e PGRST_DB_CHANNEL_ENABLED=false \
+  postgrest/postgrest
+```
+
+> Sous Linux, ajoutez l’option --add-host=host.docker.internal:host-gateway. Dans un second terminal :
+
+```
+curl -i "http://localhost:3000/membres?select=pr%C3%A9nom,nom_famille&num%C3%A9ro_membre=eq.1"
+curl -i "http://localhost:3000/membres?num%C3%A9ro_membre=eq.1"
+```
+
+> Extraits des deux réponses :
+
+```
+[{"prénom":"Darren","nom_famille":"Smith"}]
+ 
+{"code":"42501","details":null,"hint":null,
+ "message":"permission denied for table membres"}
+```
+
+
 ## 3.9.1 Sécurité
 
 > Chiffrement en transit : la connexion au SGBD utilise TLS, surtout lorsqu’il est dans le nuage.

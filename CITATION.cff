@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Pour citer le livre ou son dépôt compagnon, utilisez ces renseignements."
+title: "Les bases de données modernes : dépôt compagnon"
+type: software
+authors:
+  - family-names: April
+    given-names: Alain
+  - family-names: Dupuis
+    given-names: Mathieu
+  - family-names: Sion
+    given-names: Sion Israel
+repository-code: "https://github.com/aapril/bd-modernes"
+license: MIT
+preferred-citation:
+  type: book
+  title: "Les bases de données modernes"
+  authors:
+    - family-names: April
+      given-names: Alain
+    - family-names: Dupuis
+      given-names: Mathieu
+    - family-names: Sion
+      given-names: Sion Israel
+  year: 2027

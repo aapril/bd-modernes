@@ -3,6 +3,7 @@
 # dans verification/resultats_annexe_a17.txt. Prérequis : Docker Desktop.
 # Usage, depuis la racine du dépôt : bash verification/verif_annexe_a17.sh
 cd "$(dirname "$0")/.."
+export COMPOSE_PROGRESS=quiet
 OUT="$(pwd)/verification/resultats_annexe_a17.txt"
 exec > >(tee "$OUT") 2>&1
 echo "# Annexe A17 ; $(date)"
@@ -18,7 +19,7 @@ decrire() { echo; echo "--- $1"; kc "./kafka-consumer-groups.sh $BS --describe -
 cd ch12-kafka
 docker rm -f $C kafka >/dev/null 2>&1
 docker compose down -v >/dev/null 2>&1
-docker compose up -d >/dev/null 2>&1
+docker compose up -d
 for i in $(seq 1 60); do docker exec kafka $K/kafka-topics.sh $BS --list >/dev/null 2>&1 && break; sleep 2; done
 
 bloc "Exercice 12.1"

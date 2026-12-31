@@ -3,6 +3,7 @@
 # tels qu'ils figurent dans le livre et consigne les résultats dans resultats_chapitre13.txt.
 # Usage : depuis le dossier verification du dépôt : ./verif_chapitre13.sh
 cd "$(dirname "$0")/.." || exit 1
+export COMPOSE_PROGRESS=quiet
 [ -f ch13-registre/compose.yaml ] || { echo "ch13-registre/compose.yaml introuvable : lancez le script depuis le dépôt."; exit 1; }
 OUT="$(pwd)/verification/resultats_chapitre13.txt"
 exec > >(tee "$OUT") 2>&1
@@ -20,7 +21,7 @@ bloc "13-13 13.6 CouchDB, une BD documents à révisions"
 echo '$ curl -X PUT $C/vehicules'; curl -X PUT $C/vehicules; echo
 echo '$ curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 -H "Content-Type: application/json" -d '\''{"marque": "Tesla", "annee": 2012, "proprietaire": "Julie"}'\'''; curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 -H "Content-Type: application/json" -d '{"marque": "Tesla", "annee": 2012, "proprietaire": "Julie"}'; echo
 bloc "13-14 13.6 CouchDB, une BD documents à révisions"
-echo '$ curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 -H "Content-Type: application/json" -d '\''{"_rev": "1-7c4a...", "marque": "Tesla", "annee": 2012, "proprietaire": "Minh"}'\'''; curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 -H "Content-Type: application/json" -d '{"_rev": "1-7c4a...", "marque": "Tesla", "annee": 2012, "proprietaire": "Minh"}'; echo
+echo '$ curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 -H "Content-Type: application/json" -d '\''{"_rev": "1-c3b91afa4ca93da2de212186cc349678", "marque": "Tesla", "annee": 2012, "proprietaire": "Minh"}'\'''; curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 -H "Content-Type: application/json" -d '{"_rev": "1-c3b91afa4ca93da2de212186cc349678", "marque": "Tesla", "annee": 2012, "proprietaire": "Minh"}'; echo
 bloc "13-15 13.6 CouchDB, une BD documents à révisions"
 echo '$ curl -X POST $C/vehicules/_index -H "Content-Type: application/json" -d '\''{"index": {"fields": ["proprietaire"]}}'\'''; curl -X POST $C/vehicules/_index -H "Content-Type: application/json" -d '{"index": {"fields": ["proprietaire"]}}'; echo
 echo '$ curl -X POST $C/vehicules/_find -H "Content-Type: application/json" -d '\''{"selector": {"proprietaire": "Minh"}, "fields": ["_id", "marque", "annee"]}'\'''; curl -X POST $C/vehicules/_find -H "Content-Type: application/json" -d '{"selector": {"proprietaire": "Minh"}, "fields": ["_id", "marque", "annee"]}'; echo

@@ -5,7 +5,7 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 
 ## 5.1 Introduction
 
-> Voici un exemple simple de l’utilisation du chiffre associé à un type de données. Prenez par exemple la requête suivante :
+> Voici un exemple simple de l’utilisation du chiffre associé à un type de données. Prenez par exemple la requête suivante :
 
 ```
 // un document d’exemple, pour que la requête retourne un résultat
@@ -16,7 +16,7 @@ db.employes.find({ prénom: { $type: 2 } }, { prénom: 1, _id: 0 })
 
 ## 5.2.1 Imbriquer ou référencer
 
-> Option 1 : imbriquer. Le document de l’auteur devient la valeur d’un champ du livre. Ce sous-document fonctionne exactement comme le champ prix de la section 5.3.1, qui contient lui-même les champs valeur et devise. Une seule lecture suffit pour afficher le livre avec son auteur, et la notation poin…
+> Option 1 : imbriquer. Le document de l’auteur devient la valeur d’un champ du livre. Ce sous-document fonctionne exactement comme le champ prix de la section 5.3.1, qui contient lui-même les champs valeur et devise. Une seule lecture suffit pour afficher le livre avec son auteur, et la notation p…
 
 ```
 use modele_imbrique
@@ -25,7 +25,7 @@ db.livres.insertOne({ _id: 1, titre: "XQuery", pages: 746,
 db.livres.find({ "auteur.nom": "Lariche" })
 ```
 
-> Option 2 : référencer. L’auteur est stocké une seule fois dans la collection auteurs, et le livre ne garde que son identifiant dans le champ auteur_id, un peu comme une clé étrangère. Pour afficher le livre avec son auteur, il faut maintenant réunir les deux documents. L’application peut faire deux …
+> Option 2 : référencer. L’auteur est stocké une seule fois dans la collection auteurs, et le livre ne garde que son identifiant dans le champ auteur_id, un peu comme une clé étrangère. Pour afficher le livre avec son auteur, il faut maintenant réunir les deux documents. L’application peut faire de…
 
 ```
 use modele_reference
@@ -54,7 +54,7 @@ db.utilisateurs.insertOne({ _id: "u1",
   siteWeb: "www.ville-lariche.fr" })
 ```
 
-> Pour les relations 1:(petit)n où il y a peu de dépendants n, les paires clé-valeurs par défaut sont aussi utilisées et l’imbrication est préférée. La règle générale ici est que « vous devez favoriser l’imbrication à moins d’avoir une bonne raison de ne pas le faire » (voir l’exemple suivant) :
+> Pour les relations 1:(petit)n où il y a peu de dépendants n, les paires clé-valeurs par défaut sont aussi utilisées et l’imbrication est préférée. La règle générale ici est que « vous devez favoriser l’imbrication à moins d’avoir une bonne raison de ne pas le faire » (voir l’exemple suivant) :
 
 ```
 db.utilisateurs.updateOne({ _id: "u1" }, { $set: { adresses: [
@@ -64,7 +64,7 @@ db.utilisateurs.updateOne({ _id: "u1" }, { $set: { adresses: [
 db.utilisateurs.findOne({ _id: "u1" })
 ```
 
-> Maintenant, avec un schéma qui pourrait potentiellement enregistrer des milliers de sous-pièces, nous n’avons probablement pas besoin d’avoir toutes les données pour ces détails à chaque requête, mais il est toujours important que cette relation soit maintenue dans notre schéma. Ainsi, nous pourrion…
+> Maintenant, avec un schéma qui pourrait potentiellement enregistrer des milliers de sous-pièces, nous n’avons probablement pas besoin d’avoir toutes les données pour ces détails à chaque requête, mais il est toujours important que cette relation soit maintenue dans notre schéma. Ainsi, nous pourr…
 
 ```
 // collection produits : le parent garde un tableau d’identifiants
@@ -86,7 +86,7 @@ db.produits.aggregate([ { $lookup: { from: "pieces",
   localField: "pièces", foreignField: "_id", as: "détails" } } ])
 ```
 
-> Avec MongoDB, la quantité maximale de données dans un document est limitée. Imbriquer tous les messages dans le document du serveur serait dangereux, car nous pourrions potentiellement atteindre la limite de 16 Mo par document. N’importe quel serveur peut générer suffisamment de messages pour dépass…
+> Avec MongoDB, la quantité maximale de données dans un document est limitée. Imbriquer tous les messages dans le document du serveur serait dangereux, car nous pourrions potentiellement atteindre la limite de 16 Mo par document. N’importe quel serveur peut générer suffisamment de messages pour dép…
 
 ```
 // collection serveurs
@@ -116,7 +116,7 @@ db.taches.find({ responsables: "u2" }, { description: 1 })
 
 ## 5.3 Installer MongoDB et utiliser le shell mongosh
 
-> L’image officielle mongo contient le serveur et le shell mongosh. Le fichier compose.yaml du dossier ch05-mongodb démarre le serveur, nommé mongo, sur le port 27017 :
+> L’image officielle mongo contient le serveur et le shell mongosh. Le fichier compose.yaml du dossier ch05-mongodb démarre le serveur, nommé mongo, sur le port 27017, accessible seulement depuis le poste :
 
 ```
 % cd bd-modernes/ch05-mongodb
@@ -124,103 +124,102 @@ db.taches.find({ responsables: "u2" }, { description: 1 })
 % docker exec -it mongo mongosh
 ```
 
-> Sans le dépôt, la commande suivante démarre le même conteneur :
+> Sans le dépôt, la commande suivante démarre le même conteneur :
 
 ```
 % docker run -d --name mongo -p 127.0.0.1:27017:27017 mongo:9.0
 ```
 
-> La commande suivante affiche la version du serveur :
+> La commande suivante affiche la version du serveur :
 
 ```
 % docker exec -it mongo mongosh --quiet --eval "db.version()"
 ```
 
-> Le résultat attendu est le suivant :
+> Le résultat attendu est le suivant :
 
 ```
 9.0.9
 ```
 
-> Les bases de ce chapitre (employee, librairie et club) sont créées par les commandes du chapitre lui-même. Le fichier exemples_du_livre.md du dossier les reprend toutes, dans l’ordre, pour que vous puissiez les copier. Pour l’exemple Mongoose, installez les dépendances du dossier node :
+> L’image officielle active l’authentification lorsque les variables MONGO_INITDB_ROOT_USERNAME et MONGO_INITDB_ROOT_PASSWORD sont toutes deux définies. Elle crée alors un administrateur dans la base admin. Ces variables n’ont aucun effet si le volume contient déjà une base (Docker s.d.b). L’essai…
+
+```
+% docker run -d --name mongo-auth -p 127.0.0.1:27018:27017 \
+    -e MONGO_INITDB_ROOT_USERNAME=admin \
+    -e MONGO_INITDB_ROOT_PASSWORD=MotDePasse123 mongo:9.0
+```
+
+> Attendez quelques secondes que le serveur soit prêt. Sans identification, une lecture est alors refusée :
+
+```
+% docker exec -it mongo-auth mongosh --quiet \
+    --eval 'db.getSiblingDB("club").membres.find()'
+```
+
+> L’administrateur ouvre ensuite une session et crée, pour l’application, un utilisateur limité à la base club :
+
+```
+% docker exec -it mongo-auth mongosh -u admin -p MotDePasse123 \
+    --authenticationDatabase admin
+test> use club
+club> db.createUser({ user: "app", pwd: "AutreMotDePasse456",
+  roles: [ { role: "readWrite", db: "club" } ] })
+club> exit
+```
+
+> Cet utilisateur peut écrire dans la base club, mais pas dans une autre base :
+
+```
+% docker exec -it mongo-auth mongosh -u app -p AutreMotDePasse456 \
+    --authenticationDatabase club --quiet
+test> use club
+club> db.membres.insertOne({ nom: "Tremblay" })     // acceptée
+club> use librairie
+librairie> db.livres.insertOne({ titre: "Essai" })  // refusée
+librairie> exit
+```
+
+> Un programme se connecte alors avec l’adresse suivante :
+
+```
+mongodb://app:AutreMotDePasse456@localhost:27018/club?authSource=club
+```
+
+> Les mots de passe de cet essai servent à l’apprentissage seulement : un mot de passe écrit dans une commande reste dans l’historique du terminal. Supprimez enfin le conteneur et son volume :
+
+```
+% docker rm -f -v mongo-auth
+```
+
+> Les bases de ce chapitre (employee, librairie et club) sont créées par les commandes du chapitre lui-même. Le fichier exemples_du_livre.md du dossier les reprend toutes, dans l’ordre, pour que vous puissiez les copier. Pour l’exemple Mongoose, installez les dépendances du dossier node :
 
 ```
 % cd node && npm install
 ```
 
-> Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
+> Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
 
 ```
 % docker compose down -v
 ```
 
-> Créons d’abord une BD nommée employee :
-
-```
-use employee
-```
-
-> et la réponse :
-
-```
-switched to db employee
-```
-
-> Attention : MongoDB ne crée réellement une base de données qu’au moment où vous y insérez un premier document. Si vous exécutez show dbs maintenant, employee n’apparaît pas encore dans la liste. Ajoutons donc d’abord un enregistrement avec mon nom :
-
-```
-db.employee.insertOne({"Nom":"Auguste Lariche"})
-```
-
-> et la réponse :
-
-```
-{
-  acknowledged: true,
-  insertedId: ObjectId('67b3eb8c4013dc72202a88f0')
-}
-```
-
-> Vérifions maintenant que la base de données existe :
-
-```
-show dbs
-```
-
-> et la réponse (les tailles varient d’une installation à l’autre) :
-
-```
-admin      40.00 KiB
-config    108.00 KiB
-employee    8.00 KiB
-local      40.00 KiB
-```
-
-> Vous pouvez aussi insérer plusieurs documents à l’aide de la méthode db.employee.insertMany. Pour lire cette base de données, utilisez l’énoncé db.employee.find({}), qui retourne :
-
-```
-{
-  _id: ObjectId('67b3eb8c4013dc72202a88f0'),
-  Nom: 'Auguste Lariche'
-}
-```
-
 
 ## 5.3.1 BD, collections et documents
 
-> Faisons un autre exemple. Créez la base de données « librairie » :
+> Faisons un autre exemple. Créez la base de données « librairie » :
 
 ```
 use librairie
 ```
 
-> Ensuite créons une collection de documents « Livres » dans cette base de données :
+> Ensuite créons une collection de documents « Livres » dans cette base de données :
 
 ```
 db.createCollection("Livres")
 ```
 
-> Maintenant nous allons insérer 6 livres dans cette collection :
+> Maintenant nous allons insérer 6 livres dans cette collection :
 
 ```
 db.Livres.insertMany([
@@ -239,51 +238,35 @@ db.Livres.insertMany([
 }])
 ```
 
-> Et le système répond :
-
-```
-acknowledged: true,
-  insertedIds: {
-    '0': ObjectId('67b73b284013dc72202a88f1'),
-    '1': ObjectId('67b73b284013dc72202a88f2'),
-    '2': ObjectId('67b73b284013dc72202a88f3'),
-    '3': ObjectId('67b73b284013dc72202a88f4'),
-    '4': ObjectId('67b73b284013dc72202a88f5'),
-    '5': ObjectId('67b73b284013dc72202a88f6')
-    }
- }
-```
-
-> Finalement nous allons créer une autre collection « auteurs » et insérer un seul document :
+> Finalement nous allons créer une autre collection « auteurs » et insérer un seul document :
 
 ```
 db.createCollection("Auteurs")
 db.Auteurs.insertOne({Prénom :"Auguste", Nom :"Lariche"})
 ```
 
-> Vous pouvez consulter les collections d’une base de données à l’aide de l’énoncé suivant :
+> Vous pouvez consulter les collections d’une base de données à l’aide de l’énoncé suivant :
 
 ```
 db.getCollectionNames()
 ```
 
-> et le système répond :
+> et le système répond :
 
 ```
 [ 'Auteurs', 'Livres' ]
 ```
 
-> Vous pouvez finalement détruire cette base de données à l’aide de l’énoncé suivant :
+> Vous pouvez finalement détruire cette base de données à l’aide de l’énoncé suivant :
 
 ```
 db.dropDatabase()
-
 ```
 
 
 ## 5.4.1 Insérer des documents
 
-> Créez la base de données et insérez les livres à l’aide de insertMany. Notez que nous fournissons nous-mêmes la valeur de _id; si on l’omet, MongoDB génère automatiquement un ObjectId :
+> Créez la base de données et insérez les livres à l’aide de insertMany. Notez que nous fournissons nous-mêmes la valeur de _id; si on l’omet, MongoDB génère automatiquement un ObjectId :
 
 ```
 use librairie
@@ -318,7 +301,7 @@ db.livres.insertMany([
 ])
 ```
 
-> Le livre b4 n’a volontairement pas de champ auteurs : dans une collection, deux documents n’ont pas à avoir la même structure. Insérez ensuite quelques commandes. Chaque commande imbrique ses lignes de commande, qui font référence aux livres par leur identifiant :
+> Le livre b4 n’a volontairement pas de champ auteurs : dans une collection, deux documents n’ont pas à avoir la même structure. Insérez ensuite quelques commandes. Chaque commande imbrique ses lignes de commande, qui font référence aux livres par leur identifiant :
 
 ```
 db.commandes.insertMany([
@@ -339,7 +322,7 @@ db.commandes.insertMany([
 
 ## 5.4.2 Mettre à jour des documents
 
-> Une mise à jour comporte deux parties : un filtre, qui désigne les documents à modifier, et un document de mise à jour, qui utilise des opérateurs pour décrire la modification. La méthode updateOne modifie le premier document qui correspond au filtre; updateMany les modifie tous :
+> Une mise à jour comporte deux parties : un filtre, qui désigne les documents à modifier, et un document de mise à jour, qui utilise des opérateurs pour décrire la modification. La méthode updateOne modifie le premier document qui correspond au filtre; updateMany les modifie tous :
 
 ```
 // changer la valeur d’un champ
@@ -355,7 +338,7 @@ db.livres.updateOne({ _id: "b5" },
                       $set:   { épuisé: false } })
 ```
 
-> La notation pointée ("prix.valeur") atteint un champ d’un sous-document. L’option upsert: true crée le document s’il n’existe pas, ce qui évite de devoir tester son existence au préalable. Enfin, chaque mise à jour d’un document unique est atomique, même lorsqu’elle modifie plusieurs champs et des s…
+> La notation pointée ("prix.valeur") atteint un champ d’un sous-document. L’option upsert: true crée le document s’il n’existe pas, ce qui évite de devoir tester son existence au préalable. Enfin, chaque mise à jour d’un document unique est atomique, même lorsqu’elle modifie plusieurs champs et de…
 
 ```
 db.livres.updateOne({ _id: "b6" },
@@ -366,7 +349,7 @@ db.livres.updateOne({ _id: "b6" },
 
 ## 5.4.3 Supprimer des documents
 
-> Les méthodes deleteOne et deleteMany suppriment les documents qui correspondent à un filtre. Un filtre vide supprime tous les documents de la collection, mais la collection et ses index existent toujours; la méthode drop supprime la collection elle-même :
+> Les méthodes deleteOne et deleteMany suppriment les documents qui correspondent à un filtre. Un filtre vide supprime tous les documents de la collection, mais la collection et ses index existent toujours; la méthode drop supprime la collection elle-même :
 
 ```
 db.livres.deleteOne({ _id: "b3" })
@@ -377,7 +360,7 @@ db.commandes.drop()          // supprime toute la collection
 
 ## 5.5 Les requêtes et les projections
 
-> La méthode find reçoit deux paramètres : un filtre, qui sélectionne les documents, et une projection, qui choisit les champs retournés. La projection joue le même rôle que la liste des colonnes après SELECT en SQL : la valeur 1 inclut un champ, la valeur 0 l’exclut. Le champ _id est toujours retourn…
+> La méthode find reçoit deux paramètres : un filtre, qui sélectionne les documents, et une projection, qui choisit les champs retournés. La projection joue le même rôle que la liste des colonnes après SELECT en SQL : la valeur 1 inclut un champ, la valeur 0 l’exclut. Le champ _id est toujours reto…
 
 ```
 // SELECT titre, prix FROM livres
@@ -387,27 +370,27 @@ db.livres.find({}, { titre: 1, "prix.valeur": 1, _id: 0 })
 
 ## 5.5.1 Opérateurs de comparaison ($eq, $gt, $gte, $lt, $lte, $ne, $in et $nin)
 
-> Lister le titre et le prix de tous les livres, puis trouver un livre précis :
+> Lister le titre et le prix de tous les livres, puis trouver un livre précis :
 
 ```
 db.livres.find({}, { titre: 1, prix: 1 })
 db.livres.find({ titre: "Maîtriser SQL" })
 ```
 
-> Identifier les commandes qui contiennent le livre b7. Lorsque le champ est un tableau de sous-documents, la notation pointée cherche dans tous les éléments du tableau :
+> Identifier les commandes qui contiennent le livre b7. Lorsque le champ est un tableau de sous-documents, la notation pointée cherche dans tous les éléments du tableau :
 
 ```
 db.commandes.find({ "lignes.livre": "b7" })
 ```
 
-> Trouver les livres qui coûtent plus de 30 $ :
+> Trouver les livres qui coûtent plus de 30 $ :
 
 ```
 db.livres.find({ "prix.valeur": { $gt: 30 } },
                { titre: 1, prix: 1 })
 ```
 
-> Trouver les trois livres les moins chers, puis lister tous les titres et prix par prix décroissant :
+> Trouver les trois livres les moins chers, puis lister tous les titres et prix par prix décroissant :
 
 ```
 db.livres.find({}, { titre: 1, prix: 1 }).
@@ -419,20 +402,20 @@ db.livres.find({}, { titre: 1, prix: 1 }).
 
 ## 5.5.2 Les opérateurs logiques ($or, $and, $not et $nor)
 
-> Lister les livres dont le prix est compris entre 20 $ et 40 $ :
+> Lister les livres dont le prix est compris entre 20 $ et 40 $ :
 
 ```
 db.livres.find({ "prix.valeur": { $gte: 20, $lte: 40 } })
 ```
 
-> Trouver les commandes passées avant le 15 octobre 2015, en utilisant $not (c’est-à-dire les commandes dont la date n’est pas postérieure ou égale à cette date) :
+> Trouver les commandes passées avant le 15 octobre 2015, en utilisant $not (c’est-à-dire les commandes dont la date n’est pas postérieure ou égale à cette date) :
 
 ```
 db.commandes.find(
   { date: { $not: { $gte: ISODate("2015-10-15") } } })
 ```
 
-> Trouver les commandes qui contiennent le livre b4 ou le livre b7, d’abord avec $or, puis avec la forme équivalente et plus concise $in :
+> Trouver les commandes qui contiennent le livre b4 ou le livre b7, d’abord avec $or, puis avec la forme équivalente et plus concise $in :
 
 ```
 db.commandes.find({ $or: [ { "lignes.livre": "b4" },
@@ -443,7 +426,7 @@ db.commandes.find({ "lignes.livre": { $in: ["b4", "b7"] } })
 
 ## 5.5.3 L’opérateur de présence ($exists)
 
-> Comme les documents d’une collection n’ont pas tous la même structure, on doit parfois chercher les documents qui possèdent, ou non, un champ donné. C’est le rôle de l’opérateur $exists :
+> Comme les documents d’une collection n’ont pas tous la même structure, on doit parfois chercher les documents qui possèdent, ou non, un champ donné. C’est le rôle de l’opérateur $exists :
 
 ```
 db.livres.find({ auteurs: { $exists: true } }, { titre: 1 })
@@ -453,7 +436,7 @@ db.livres.find({ auteurs: { $exists: false } }, { titre: 1 })
 
 ## 5.5.4 Recherche en texte libre (createIndex, $text)
 
-> Avant d’effectuer une recherche en texte libre, il faut créer un index de texte. Sans cet index, l’opérateur $text est refusé. L’index découpe le texte en mots, retire les mots vides de la langue indiquée et réduit chaque mot à sa racine, de sorte que « données » trouve aussi « donnée ». Une collect…
+> Avant d’effectuer une recherche en texte libre, il faut créer un index de texte. Sans cet index, l’opérateur $text est refusé. L’index découpe le texte en mots, retire les mots vides de la langue indiquée et réduit chaque mot à sa racine, de sorte que « données » trouve aussi « donnée ». Une coll…
 
 ```
 db.livres.createIndex({ titre: "text" },
@@ -466,7 +449,7 @@ db.livres.find({ $text: { $search: "données graphes" } },
 
 ## 5.5.5 L’opérateur JavaScript ($where) et son remplaçant ($expr)
 
-> L’opérateur $where évalue une expression JavaScript pour chaque document; le mot-clé this désigne le document courant. Par exemple, pour trouver les livres de moins de 30 $ ou ceux dont le titre commence par la lettre M :
+> L’opérateur $where évalue une expression JavaScript pour chaque document; le mot-clé this désigne le document courant. Par exemple, pour trouver les livres de moins de 30 $ ou ceux dont le titre commence par la lettre M :
 
 ```
 db.livres.find({ $where: "this.prix.valeur < 30" })
@@ -474,7 +457,7 @@ db.livres.find({ $where: function () {
                    return this.titre.startsWith("M"); } })
 ```
 
-> Cet opérateur est cependant à éviter. Il ne peut pas utiliser d’index, il exécute du code JavaScript pour chaque document de la collection, et il est déprécié depuis MongoDB 8.0, comme les autres fonctions JavaScript exécutées par le serveur ($function et $accumulator) ; un administrateur peut d’ail…
+> Cet opérateur est cependant à éviter : il ne peut pas utiliser d’index et il exécute du code JavaScript pour chaque document de la collection (déprécié dans MongoDB 8.0, il ne l’est plus dans MongoDB 9.0).
 
 ```
 db.livres.find({ $expr: { $lt: ["$prix.valeur", 30] } })
@@ -484,19 +467,19 @@ db.livres.find({ titre: /^M/ })
 
 ## 5.6.1 Pipeline d’agrégation ($match, $project, $group, $unwind, $lookup, $sort, $limit, $skip)
 
-> Le pipeline d’agrégation utilise souvent l’opérateur $match qui filtre les documents. Cet opérateur filtre les documents d’une collection qui rencontrent une condition particulière. La commande est structurée de cette manière :
+> Le pipeline d’agrégation utilise souvent l’opérateur $match qui filtre les documents. Cet opérateur filtre les documents d’une collection qui rencontrent une condition particulière. La commande est structurée de cette manière :
 
 ```
 db.nomDeCollection.aggregate([ { $match: { <requête> } } ])
 ```
 
-> Les éléments entre < et > sont à remplacer par vos propres valeurs. Par exemple, pour garder seulement les livres dont le stock dépasse 5 :
+> Les éléments entre < et > sont à remplacer par vos propres valeurs. Par exemple, pour garder seulement les livres dont le stock dépasse 5 :
 
 ```
 db.livres.aggregate([ { $match: { stock: { $gt: 5 } } } ])
 ```
 
-> Un autre opérateur pour l’agrégation est le $group. Cet opérateur sépare les documents en groupes, en fonction d’une « clé de groupe ». Le résultat est un document pour chaque clé de groupe unique. Une clé de groupe est souvent un champ ou un groupe de champs. La clé de groupe peut également être le…
+> Un autre opérateur pour l’agrégation est le $group. Cet opérateur sépare les documents en groupes, en fonction d’une « clé de groupe ». Le résultat est un document pour chaque clé de groupe unique. Une clé de groupe est souvent un champ ou un groupe de champs. La clé de groupe peut également être…
 
 ```
 db.nomDeCollection.aggregate([ { $group: {
@@ -504,18 +487,17 @@ db.nomDeCollection.aggregate([ { $group: {
   <champ>: { <accumulateur>: <expression> } } } ])
 ```
 
-> Par exemple, pour compter les livres et calculer leur prix moyen par devise :
+> Par exemple, pour compter les livres et calculer leur prix moyen par devise :
 
 ```
 db.livres.aggregate([ { $group: { _id: "$prix.devise",
   nombre: { $sum: 1 }, prixMoyen: { $avg: "$prix.valeur" } } } ])
 ```
 
-> L’opérateur $sort a pour but de trier les documents en fonction d’une ou plusieurs propriétés de l’objet. Il peut les trier dans l’ordre croissant ou décroissant. Pour bénéficier des meilleures performances de MongoDB, il est fortement conseillé de créer un index qui couvre le tri.
 
 ## 5.6.2 Un pipeline complet
 
-> Combinons maintenant ces opérateurs. La librairie veut connaître, pour chaque client, le montant total de ses achats et les titres achetés, en ordre décroissant de montant. Les données nécessaires sont réparties entre deux collections : il faut défaire les lignes de commande, joindre les livres, pui…
+> Combinons maintenant ces opérateurs. La librairie veut connaître, pour chaque client, le montant total de ses achats et les titres achetés, en ordre décroissant de montant. Les données nécessaires sont réparties entre deux collections : il faut défaire les lignes de commande, joindre les livres,…
 
 ```
 db.commandes.aggregate([
@@ -534,20 +516,10 @@ db.commandes.aggregate([
 ])
 ```
 
-> Le résultat pour nos données est le suivant :
-
-```
-{ client: "Julie Tremblay", total: 198,
-  titres: ["Mégadonnées et Hadoop", "Maîtriser SQL",
-           "Initiation à MongoDB", "Python pour les données"] }
-{ client: "Minh Nguyen", total: 38,
-  titres: ["Mémoire vive et caches"] }
-```
-
 
 ## 5.6.3 Index et analyse de performance
 
-> Comme dans une BD relationnelle, une requête sans index doit parcourir toute la collection. La méthode explain montre le plan choisi par MongoDB : l’étape COLLSCAN indique un parcours complet, l’étape IXSCAN l’utilisation d’un index.
+> Structure de données, un arbre B dans MongoDB, qui associe les valeurs d’un champ aux documents et évite de parcourir toute la collection. Un index composé porte sur plusieurs champs, et leur ordre détermine les requêtes et les tris qu’il peut servir. Chaque index ajoute un coût aux écritures (Mo…
 
 ```
 db.commandes.find({ client: "Julie Tremblay" }).
@@ -563,7 +535,7 @@ db.commandes.createIndex({ client: 1, date: -1 })
 
 ## 5.6.4 Accéder à MongoDB avec Mongoose
 
-> Le chapitre 3 a présenté les ORM pour les BD relationnelles. Pour MongoDB, l’équivalent dans l’écosystème Node.js est Mongoose, un ODM (Object Document Mapper). Mongoose ajoute à MongoDB ce que la base ne fournit pas elle-même : un schéma déclaré dans le code, la validation des données, des valeurs …
+> Bibliothèque qui fait correspondre les documents d’une base orientée documents aux objets d’un programme. Mongoose, un ODM pour Node.js, permet de déclarer dans le code un schéma, des validations et des valeurs par défaut que la base n’impose pas elle-même (Mongoose s.d.).
 
 ```
 import mongoose from "mongoose";
@@ -590,7 +562,7 @@ await mongoose.disconnect();
 
 ## 5.7.2 Réplication avec les jeux de répliques
 
-> Par exemple, l’application du club peut exiger une confirmation majoritaire pour les réservations, puisqu’une réservation perdue serait inacceptable, tout en lisant le catalogue des activités sur le membre le plus proche :
+> Par exemple, l’application du club peut exiger une confirmation majoritaire pour les réservations, puisqu’une réservation perdue serait inacceptable, tout en lisant le catalogue des activités sur le membre le plus proche :
 
 ```
 db.reservations.insertOne(
@@ -604,7 +576,7 @@ db.activites.find().readPref("nearest")
 
 ## 5.7.3 Mise à l’échelle horizontale par partitionnement horizontal (sharding)
 
-> Pour la collection des réservations du club, une clé composée de l’identifiant du membre et de la date de début répartit bien les écritures entre les membres, tout en gardant ciblée la requête la plus fréquente, qui recherche les réservations d’un membre :
+> Pour la collection des réservations du club, une clé composée de l’identifiant du membre et de la date de début répartit bien les écritures entre les membres, tout en gardant ciblée la requête la plus fréquente, qui recherche les réservations d’un membre :
 
 ```
 sh.shardCollection("club.reservations", { membre_id: 1, debut: 1 })
@@ -615,7 +587,7 @@ db.reservations.find({ activite_id: 3 })  // diffusée à tous les shards
 
 ## 5.8.2 Créer les collections et insérer les données
 
-> Le script suivant crée les activités, puis un index unique qui empêche un membre de s’inscrire deux fois à la même activité :
+> Le script suivant crée les activités, puis un index unique qui empêche un membre de s’inscrire deux fois à la même activité :
 
 ```
 use club
@@ -635,7 +607,7 @@ db.inscriptions.createIndex(
   { membre_id: 1, activite_id: 1 }, { unique: true })
 ```
 
-> L’inscription doit respecter la capacité, même si deux membres réservent la dernière place au même instant. Le filtre de updateOne contient la condition « il reste une place », exprimée avec $expr : la vérification et l’incrément se font dans la même opération atomique, et la mise à jour ne modifie …
+> L’inscription doit respecter la capacité, même si deux membres réservent la dernière place au même instant. Le filtre de updateOne contient la condition « il reste une place », exprimée avec $expr : la vérification et l’incrément se font dans la même opération atomique, et la mise à jour ne modif…
 
 ```
 function inscrire(membre, act) {
@@ -665,7 +637,7 @@ inscrire(31, 9)
 
 ## 5.8.3 Interroger les données
 
-> La requête R1 se fait en une seule lecture. La projection calcule le nombre de places restantes à partir des deux champs du document :
+> La requête R1 se fait en une seule lecture. La projection calcule le nombre de places restantes à partir des deux champs du document :
 
 ```
 db.activites.find({ _id: 3 },
@@ -673,7 +645,7 @@ db.activites.find({ _id: 3 },
     restantes: { $subtract: ["$capacite", "$inscrits"] } })
 ```
 
-> La requête R2 part des inscriptions du membre et va chercher chaque activité avec $lookup, une jointure ciblée sur la clé primaire des activités :
+> La requête R2 part des inscriptions du membre et va chercher chaque activité avec $lookup, une jointure ciblée sur la clé primaire des activités :
 
 ```
 db.inscriptions.aggregate([
@@ -687,7 +659,7 @@ db.inscriptions.aggregate([
 ])
 ```
 
-> La requête R3 regroupe les activités par catégorie et calcule le taux de remplissage, arrondi à une décimale :
+> La requête R3 regroupe les activités par catégorie et calcule le taux de remplissage, arrondi à une décimale :
 
 ```
 db.activites.aggregate([
@@ -699,34 +671,3 @@ db.activites.aggregate([
   { $sort: { taux: -1 } }
 ])
 ```
-
-## Sécuriser le serveur
-
-Le serveur du chapitre démarre sans authentification. Son port est donc publié sur 127.0.0.1 seulement. L’essai suivant active l’authentification dans un second conteneur :
-```
-docker run -d --name mongo-auth -p 127.0.0.1:27018:27017 \
-    -e MONGO_INITDB_ROOT_USERNAME=admin \
-    -e MONGO_INITDB_ROOT_PASSWORD=MotDePasse123 mongo:9.0
-
-# refusé : aucune identification
-docker exec -it mongo-auth mongosh --quiet \
-    --eval 'db.getSiblingDB("club").membres.find()'
-
-docker exec -it mongo-auth mongosh -u admin -p MotDePasse123 \
-    --authenticationDatabase admin
-use club
-db.createUser({ user: "app", pwd: "AutreMotDePasse456",
-  roles: [ { role: "readWrite", db: "club" } ] })
-exit
-
-docker exec -it mongo-auth mongosh -u app -p AutreMotDePasse456 \
-    --authenticationDatabase club --quiet
-use club
-db.membres.insertOne({ nom: "Tremblay" })     // acceptée
-use librairie
-db.livres.insertOne({ titre: "Essai" })       // refusée
-exit
-
-docker rm -f -v mongo-auth
-```
-Ces mots de passe servent à l’apprentissage seulement.

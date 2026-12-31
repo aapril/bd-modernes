@@ -6,7 +6,7 @@
 
 ### **Prérequis**
 
-- Go 1.19+ installé ([télécharger](https://go.dev/dl/))
+- Go 1.22 ou plus récent installé ([télécharger](https://go.dev/dl/))
 - Docker Desktop
   ([télécharger](https://www.docker.com/products/docker-desktop))
 - Git ([télécharger](https://git-scm.com/downloads))
@@ -41,7 +41,7 @@
 
 **Tous systèmes :**
 
-    docker-compose -f docker/docker-compose-cluster.yml up -d
+    docker compose -f docker/docker-compose-cluster.yml up -d
 
     # Vérifier que les 4 conteneurs sont démarrés
     docker ps
@@ -480,7 +480,7 @@ lister les conflits qui ont été créés par les scénarios pour chaque
 #### Vue 3A : Distribution géographique (À COMPLÉTER)
 
 **Base** : `ecommerce_orders` \| **Design** : `_design/audit` \| **Vue**
-: `geographic_distribution`` `\| **Reduce** : `Aucune`
+: `geographic_distribution`` `\| **Reduce** : `_count`
 
 **Logique à implémenter :**
 
@@ -552,7 +552,7 @@ lister les conflits qui ont été créés par les scénarios pour chaque
 #### Vue 2B : Certification des partenaires (À COMPLÉTER)
 
 **Base** : `ecommerce_sellers` \| **Design** : `_design/``sales_audit`
-\| **Vue** : `partner_certification`` `\| **Reduce** : `Aucune`
+\| **Vue** : `partner_certification`` `\| **Reduce** : `_count`
 
 **Logique à implémenter :**
 
@@ -628,18 +628,20 @@ lister les conflits qui ont été créés par les scénarios pour chaque
 Tous systèmes (curl disponible nativement) :
 
     # Équipe A - Tests
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/integrity_verification?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/outage_impact_audit?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/geographic_distribution?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/node_sync_performance?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/integrity_verification"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/outage_impact_audit"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/geographic_distribution?group=true"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/node_sync_performance"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true"
 
     # Équipe B - Tests
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/pipeline_resilience?group=true
-    curl http://admin:ecommerce2024@localhost:5989/ecommerce_sellers/_design/sales_audit/_view/partner_certification?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/user_action_audit?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/post_incident_distribution?group=true
-    curl http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?reduce=true&group=true 
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/pipeline_resilience"
+    curl "http://admin:ecommerce2024@localhost:5989/ecommerce_sellers/_design/sales_audit/_view/partner_certification?group=true"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/user_action_audit"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/post_incident_distribution"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?reduce=true&group=true"
+
+L’option `group=true` n’est acceptée que par une vue qui possède une fonction reduce. La première requête sur une vue construit l’index de toutes les vues du même document de conception : avec les données complètes, cela peut prendre plusieurs minutes, et CouchDB peut répondre `timeout` ou interrompre la réponse. La construction se poursuit; relancez la requête un peu plus tard. Ajoutez `limit=10` à l’adresse d’une vue sans reduce pour ne lire que les dix premières lignes.
 
 ### **Livrables Étape 2**
 
@@ -663,20 +665,15 @@ Tous systèmes (curl disponible nativement) :
 
 **Équipe A :**
 
-\# 1. Mesurer le temps de réponse
-
-curl -w \"\\nTemps: %{time_total}s\\n\"
-\"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/\_design/audit/\_view/conflict_detection?group=true\"
-
-*\# 2. Noter le nombre de documents traités*
-
-curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders\" \|
-findstr \"doc_count\"
+    # 1. Mesurer le temps de réponse
+    curl -w "\nTemps: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true"
+    # 2. Noter le nombre de documents traités
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders" | grep -o '"doc_count":[0-9]*'   # Windows : | findstr doc_count
 
 **Équipe B :**
 
-    curl -w "\nTemps NA1: %{time_total}s\n" http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?reduce=true&group=true
-    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads" | findstr "doc_count"
+    curl -w "\nTemps NA1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?reduce=true&group=true"
+    curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads" | grep -o '"doc_count":[0-9]*'   # Windows : | findstr doc_count
 
 ### **2. Implémentation d\'une optimisation**
 
@@ -703,44 +700,22 @@ correspondent à la paire \[nœud_source, statut\]
 
 **Après optimisation :**
 
-Équipe A :\
-\# Vue originale sur NA1
+**Équipe A :**
 
-curl -w \"\\nVue originale NA1: %{time_total}s\\n\"
-<http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true>
+    # Vue originale sur NA1
+    curl -w "\nVue originale NA1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true"
+    # Vue optimisée sur les quatre nœuds
+    curl -w "\nVue optimisée NA1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflicts_only_fast"
+    curl -w "\nVue optimisée NA2: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5988/ecommerce_orders/_design/audit/_view/conflicts_only_fast"
+    curl -w "\nVue optimisée EU1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5989/ecommerce_orders/_design/audit/_view/conflicts_only_fast"
+    curl -w "\nVue optimisée AP1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5990/ecommerce_orders/_design/audit/_view/conflicts_only_fast"
 
-\# Vue optimisée sur NA1
+**Équipe B :**
 
-curl -w \"\\nVue optimisée NA1: %{time_total}s\\n\"
-<http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflicts_only_fast>
-
-\# Vue optimisée sur NA2
-
-curl -w \"\\nVue optimisée NA2: %{time_total}s\\n\"
-<http://admin:ecommerce2024@localhost:5988/ecommerce_orders/_design/audit/_view/conflicts_only_fast>
-
-\# Vue optimisée sur EU1
-
-curl -w \"\\nVue optimisée EU1: %{time_total}s\\n\"
-<http://admin:ecommerce2024@localhost:5989/ecommerce_orders/_design/audit/_view/conflicts_only_fast>
-
-\# Vue optimisée sur AP1
-
-curl -w \"\\nVue optimisée AP1: %{time_total}s\\n\"
-<http://admin:ecommerce2024@localhost:5990/ecommerce_orders/_design/audit/_view/conflicts_only_fast>
-
-Équipe B :\
-`curl`` ``-w`` ``"\``nTemps`` NA1: %{``time_``total``}s``\n"`` `<http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true>
-
-\# Vue optimisée sur NA2
-
-`curl`` ``-w`` ``"\``nTemps`` NA2: %{``time_total``}s\n"`` ``"http://admin:ecommerce2024@localhost:5988/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"`\
-\# Vue optimisée sur EU1
-
-`curl`` ``-w`` ``"\``nTemps`` EU1: %{``time_total``}s\n"`` ``"http://admin:ecommerce2024@localhost:5989/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"`\
-\# Vue optimisée sur AP1
-
-`curl`` ``-w`` ``"\``nTemps`` AP1: %{``time_total``}s\n"`` ``"http://admin:ecommerce2024@localhost:5990/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"`
+    curl -w "\nTemps NA1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"
+    curl -w "\nTemps NA2: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5988/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"
+    curl -w "\nTemps EU1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5989/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"
+    curl -w "\nTemps AP1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5990/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"
 
 ### **Livrables Étape 3**
 

@@ -54,6 +54,7 @@ python exporter_reservations.py
 
 - **boto3 répond « Could not connect to the endpoint URL »** : le conteneur minio n’est pas démarré, ou l’adresse n’est pas http://localhost:9000,
 - **DuckDB ne trouve aucun fichier** : vérifiez le compartiment et le préfixe avec `docker exec minio mc ls --recursive local/lac-club`,
+- **pip essaie longuement d’anciennes versions de s3fs** : l’environnement virtuel utilise probablement un Python trop ancien ; recréez-le avec Python 3.12 ou plus récent,
 - **le port 9000 est occupé**, souvent par un autre outil de développement : changez le port de gauche dans compose.yaml et dans endpoint_url.
 
 ## 7. Arrêter et nettoyer

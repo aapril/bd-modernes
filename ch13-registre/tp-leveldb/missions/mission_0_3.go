@@ -63,7 +63,8 @@ func mission_0_3() {
         }
         fmt.Printf("Document %s trouvé ✓\n", key)
         fmt.Printf("  Clé : %s\n", key)
-        fmt.Printf("  Valeur: %s\n", entry)
+        fmt.Printf("  Valeur: %s\n", entry.Data)
+        fmt.Printf("  Hash: %s\n", entry.Hash)
         fmt.Println("  " + strings.Repeat("-", 50))
     }
 }

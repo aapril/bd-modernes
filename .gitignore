@@ -2,6 +2,7 @@
 verification/resultats_*.txt
 verification/*.zip
 ch09-hbase/resultats_*.txt
+ch09-hbase/essai/
 
 # Environnements et dépendances
 .venv/
@@ -22,6 +23,8 @@ ch07-neo4j/leveldb-tp/
 .DS_Store
 
 # Fichiers produits par les exemples
+ch08-chroma/vectordb/
+ch08-chroma/vectordb_ancien_*/
 ch11-lac-de-donnees/*.parquet
 catalogue_iceberg.db
 

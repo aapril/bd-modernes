@@ -25,7 +25,7 @@ cd hbase-2.6.7
 ## 3. Autres méthodes d’installation
 
 - le site de téléchargement ne conserve que les dernières versions : si une version plus récente de la série 2.6 figure sur hbase.apache.org/downloads, remplacez le numéro dans les trois commandes,
-- Java doit être indiqué à HBase : sous macOS, `export JAVA_HOME=$(/usr/libexec/java_home -v 17)` ; sous Ubuntu ou WSL 2, `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`,
+- Java doit être indiqué à HBase : sous macOS, `export JAVA_HOME=$(/usr/libexec/java_home -v 17)` si le JDK provient d’un installateur, ou `export JAVA_HOME=$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home` s’il provient de Homebrew ; sous Ubuntu ou WSL 2, `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`,
 - la page de téléchargement présente aussi la série 2.5, désignée comme version stable, et la série 3.0, nouvelle version majeure publiée en août 2026.
 
 Démarrez ensuite HBase et ouvrez son shell :

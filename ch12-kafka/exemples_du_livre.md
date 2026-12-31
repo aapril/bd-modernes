@@ -443,3 +443,43 @@ if "--registre" in sys.argv:
   "quoteStatus": "ACCEPT|REJECT"
 }
 ```
+
+
+## Modèle de données de la plateforme (MongoDB)
+
+> La base plateforme contient une collection commandes, avec un document par commande :
+
+```
+{
+  "_id": "55b33d0f-20e5-4901-b9d6-70730a868785",
+  "dateCommande": ISODate("2025-09-08T21:05:41Z"),
+  "statut": "created",
+  "dateLivraison": null,
+  "client": {
+    "idClient": "0028a7d8db7b0247652509358ad8d755",
+    "prenom": "Theo",
+    "nom": "Ramos",
+    "telephone": "5538-1201",
+    "adresse": "5072 Estrada Vasconcelos",
+    "codePostal": "13273",
+    "ville": "valinhos",
+    "etat": "SP",
+    "position": { "latitude": 43.47597956, "longitude": 55.0717908 }
+  },
+  "elements": [
+    {
+      "produit": {
+        "categorie": "alimentos_bebidas",
+        "nom": "Água Mineral Minalba 500ml",
+        "description": "Água mineral natural com sais balanceados.",
+        "poids": 1.5, "largeur": 8, "hauteur": 30, "profondeur": 8
+      },
+      "total": 2994.36,
+      "vendeur": {
+        "idVendeur": "f3041c2e75ec683697a6a5ea82192210",
+        "position": { "latitude": -19.89795577, "longitude": -46.88598614 }
+      }
+    }
+  ]
+}
+```

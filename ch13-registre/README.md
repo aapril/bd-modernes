@@ -124,6 +124,6 @@ unzip -o donnees/olist.zip -d donnees
 Sous Windows (PowerShell) : `Expand-Archive donnees\olist.zip donnees -Force`
 
 - LevelDB (section 13.10) : `cd tp-leveldb`, puis suivez son README. Ce TP utilise goleveldb, une réécriture en Go de LevelDB : la bibliothèque C++ n’est pas nécessaire.
-- CouchDB (section 13.11) : `cd tp-couchdb`, puis suivez le fichier TP_IND500_CouchDB.md. La commande `docker-compose` doit être disponible, et la grappe doit avoir été démarrée sans l’option `-p`.
+- CouchDB (section 13.11) : `cd tp-couchdb`, puis suivez le fichier TP_IND500_CouchDB.md. Docker Compose version 2 (`docker compose`) doit être disponible, et la grappe doit avoir été démarrée sans l’option `-p`.
 
 Zones à compléter par les étudiants, qui empêchent la compilation tant qu’elles ne sont pas remplies : `tp-couchdb/pkg/conflict/resolver.go` et `tp-leveldb/missions/mission_0_2.go`. Terminez la mission 0.3 avant la mission 0.4.

@@ -106,7 +106,7 @@ func cleanupCluster(verbose bool) {
 
 	if response == "oui" {
 		log.Println("Suppression du cluster en cours...")
-		cmd := exec.Command("docker-compose", "-f", "docker/docker-compose-cluster.yml", "down", "-v")
+		cmd := exec.Command("docker", "compose", "-f", "docker/docker-compose-cluster.yml", "down", "-v")
 		output, err := cmd.CombinedOutput()
 		if err != nil {
 			log.Printf("Erreur suppression cluster: %v\nSortie: %s", err, output)
@@ -129,12 +129,12 @@ func checkPrerequisites() bool {
 	}
 	log.Println("Docker trouve")
 
-	// Verification de docker-compose
-	if _, err := exec.LookPath("docker-compose"); err != nil {
-		log.Println("docker-compose non trouve")
+	// Verification de Docker Compose
+	if err := exec.Command("docker", "compose", "version").Run(); err != nil {
+		log.Println("Docker Compose non trouve")
 		return false
 	}
-	log.Println("docker-compose trouve")
+	log.Println("Docker Compose trouve")
 
 	// Verification du fichier docker-compose
 	if _, err := os.Stat("docker/docker-compose-cluster.yml"); os.IsNotExist(err) {
@@ -150,7 +150,7 @@ func checkPrerequisites() bool {
 func startDockerCluster() bool {
 	log.Println("Demarrage du cluster Docker...")
 
-	cmd := exec.Command("docker-compose", "-f", "docker/docker-compose-cluster.yml", "up", "-d")
+	cmd := exec.Command("docker", "compose", "-f", "docker/docker-compose-cluster.yml", "up", "-d")
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		log.Printf("Erreur demarrage cluster Docker: %v\nSortie: %s", err, output)

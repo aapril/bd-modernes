@@ -2,6 +2,7 @@
 # Vérifie la base de code du travail pratique de la section 12.8 (dossier ch12-kafka/tp).
 # Usage : depuis le dossier verification du dépôt : ./verif_chapitre12_tp.sh
 cd "$(dirname "$0")/.."
+export COMPOSE_PROGRESS=quiet
 OUT="$(pwd)/verification/resultats_chapitre12_tp.txt"
 exec > >(tee "$OUT") 2>&1
 echo "# Chapitre 12, travail pratique ; $(date)"; echo "# $(uname -a)"; docker --version

@@ -137,7 +137,7 @@ func stopServices(force, verbose bool) {
 
 	log.Println("Arret des conteneurs CouchDB...")
 	
-	cmd := exec.Command("docker-compose", "-f", "docker/docker-compose-cluster.yml", "stop")
+	cmd := exec.Command("docker", "compose", "-f", "docker/docker-compose-cluster.yml", "stop")
 	if verbose {
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -167,7 +167,7 @@ func cleanupContainers(force, verbose bool) {
 
 	log.Println("Suppression des conteneurs et volumes...")
 	
-	cmd := exec.Command("docker-compose", "-f", "docker/docker-compose-cluster.yml", "down", "-v")
+	cmd := exec.Command("docker", "compose", "-f", "docker/docker-compose-cluster.yml", "down", "-v")
 	if verbose {
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -223,10 +223,10 @@ func showPostCleanupInfo(fullCleanup bool) {
 		log.Println("  - Fichiers temporaires nettoyes")
 		log.Println("")
 		log.Println("L'environnement est pret pour une nouvelle installation:")
-		log.Println("  1. make docker-up")
-		log.Println("  2. make build")
-		log.Println("  3. ./bin/setup")
-		log.Println("  4. ./bin/loader -csv ./csv_files")
+		log.Println("  1. docker compose -f docker/docker-compose-cluster.yml up -d")
+		log.Println("  2. Recompiler les outils (go build), car le dossier bin a ete supprime")
+		log.Println("  3. ./bin/setup -mode setup")
+		log.Println("  4. ./bin/loader -csv ../donnees")
 	} else {
 		log.Println("Nettoyage partiel effectue")
 		log.Println("Pour un nettoyage complet: ./bin/cleanup -full")
@@ -236,6 +236,6 @@ func showPostCleanupInfo(fullCleanup bool) {
 	log.Println("Commandes utiles:")
 	log.Println("  Verification Docker: docker ps")
 	log.Println("  Verification volumes: docker volume ls")
-	log.Println("  Redemarrage: make demo")
+	log.Println("  Redemarrage: ./bin/setup -mode setup")
 	log.Println("  Aide: ./bin/cleanup -h")
 }

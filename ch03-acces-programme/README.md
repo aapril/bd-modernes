@@ -8,7 +8,7 @@
 - pour Node.js (sections 3.7 et 3.8) : Node.js 22 LTS ou plus récent,
 - pour ODBC (section 3.5) : le pilote psqlODBC, offert par le projet PostgreSQL pour Windows, macOS et Linux.
 
-Les exemples JDBC et Python ont été vérifiés avec PostgreSQL 16, pgJDBC 42.7 et psycopg 3 ; les exemples Prisma, Spring Data JPA, Django, Testcontainers et ODBC suivent la documentation officielle de ces outils.
+Les exemples ont été vérifiés avec PostgreSQL 18.7, pgJDBC 42.7.12, psycopg 3, Django 6.1, Spring Boot 4.2, .NET 10, Node.js 22, Prisma 7 et PostgREST 18.
 
 ## 2. Installer
 

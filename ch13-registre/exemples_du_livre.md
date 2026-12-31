@@ -5,7 +5,7 @@ Ce fichier reprend, dans l’ordre du chapitre, les blocs de code du livre « Le
 
 ## 13.3.1 Les fonctions de hachage cryptographiques
 
-> En Python, le module standard hashlib calcule ces empreintes. Le programme suivant affiche les 16 premiers caractères de chacune :
+> En Python, le module standard hashlib calcule ces empreintes. Le programme suivant affiche les 16 premiers caractères de chacune :
 
 ```
 import hashlib
@@ -20,7 +20,7 @@ b'julie' b025079c90813d46
 
 ## 13.5 LevelDB, un magasin clé-valeur embarqué
 
-> Placez-vous dans le dossier ch13-registre du dépôt, créez un environnement virtuel et installez plyvel :
+> Placez-vous dans le dossier ch13-registre du dépôt, créez un environnement virtuel et installez plyvel :
 
 ```
 % cd bd-modernes/ch13-registre
@@ -28,7 +28,7 @@ b'julie' b025079c90813d46
 % pip install plyvel
 ```
 
-> Sous macOS, plyvel doit être compilé avec la bibliothèque LevelDB de Homebrew :
+> Sous macOS, plyvel doit être compilé avec la bibliothèque LevelDB de Homebrew :
 
 ```
 % brew install leveldb
@@ -36,28 +36,22 @@ b'julie' b025079c90813d46
   LDFLAGS="-L$(brew --prefix)/lib" pip install --no-cache-dir plyvel
 ```
 
-> La commande suivante affiche la version de LevelDB utilisée par plyvel :
+> La commande suivante affiche la version de LevelDB utilisée par plyvel :
 
 ```
 % python -c "import plyvel; print(plyvel.__leveldb_version__)"
 ```
 
-> Le résultat attendu est le suivant :
+> Le résultat attendu est le suivant :
 
 ```
 1.22
 ```
 
-> Les exemples de cette section et l’étude de cas de la section 13.9 créent leurs propres bases dans /tmp ; le programme registre.py du dossier reprend l’étude de cas complète, falsifications comprises.
+> Les exemples de cette section et l’étude de cas de la section 13.9 créent leurs propres bases dans /tmp; le programme registre.py du dossier reprend l’étude de cas complète, falsifications comprises.
 
 ```
 % python registre.py
-```
-
-> Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
-
-```
-% rm -rf /tmp/registre /tmp/registre_vehicules
 ```
 
 > En Python, la bibliothèque plyvel donne accès à LevelDB :
@@ -77,54 +71,61 @@ for cle, valeur in db.iterator(prefix=b"tx:"):
     print(cle, valeur)
 ```
 
+> Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
+
+```
+% rm -rf /tmp/registre /tmp/registre_vehicules
+```
+
 
 ## 13.6 CouchDB, une BD documents à révisions
 
-> Le fichier compose.yaml du dossier ch13-registre démarre un serveur CouchDB, nommé couchdb, sur le port 5984, avec l’administrateur admin et le mot de passe MotDePasse123 :
+> Le fichier compose.yaml du dossier ch13-registre démarre un serveur CouchDB, nommé couchdb, sur le port 5984, avec l’administrateur admin et le mot de passe MotDePasse123 :
 
 ```
 % docker compose up -d
 % export C=http://admin:MotDePasse123@localhost:5984
 ```
 
-> Sans le dépôt, la commande suivante démarre le même serveur. Sous Windows, dans PowerShell, remplacez export par $env:C = "…" et utilisez curl.exe :
+> Sans le dépôt, la commande suivante démarre le même serveur. Sous Windows, dans PowerShell, remplacez export par $env:C = "…" et utilisez curl.exe :
 
 ```
-% docker run -d --name couchdb -p 5984:5984 \
+% docker run -d --name couchdb -p 127.0.0.1:5984:5984 \
       -e COUCHDB_USER=admin -e COUCHDB_PASSWORD=MotDePasse123 \
       couchdb:3
 ```
 
-> Le serveur répond par un document JSON de bienvenue :
+> Le serveur répond par un document JSON de bienvenue :
 
 ```
 % curl $C/
 ```
 
-> Le résultat attendu est le suivant :
+> Le résultat attendu est le suivant :
 
 ```
-{"couchdb":"Welcome","version":"3.5.1", ...}
+{"couchdb":"Welcome","version":"3.5.4", ...}
 ```
 
-> Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
+> la réponse est 409 (conflit) : c’est le comportement attendu lorsque la révision fournie n’est pas la révision courante.
 
 ```
-% docker compose down -v
 % curl -X PUT $C/vehicules
 % curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 \
        -H "Content-Type: application/json" \
        -d '{"marque": "Tesla", "annee": 2012,
             "proprietaire": "Julie"}'
-{"ok":true,"id":"5YJ3E1EA7JF000001","rev":"1-7c4a..."}
+{"ok":true,"id":"5YJ3E1EA7JF000001",
+ "rev":"1-c3b91afa4ca93da2de212186cc349678"}
 ```
 
-> Pour modifier le document, il faut fournir la révision reçue : remplacez 1-7c4a… par la valeur du champ rev de la réponse précédente, sinon CouchDB répond par l’erreur 409. CouchDB conserve la nouvelle version sous la révision 2 :
+> Pour modifier le document, il faut fournir la révision courante, reçue dans le champ rev de la réponse précédente. Si votre serveur a retourné une autre révision que celle du livre, utilisez la vôtre; sinon, CouchDB répond par l’erreur 409. CouchDB conserve la nouvelle version sous la révision 2 :
 
 ```
 % curl -X PUT $C/vehicules/5YJ3E1EA7JF000001 \
        -H "Content-Type: application/json" \
-       -d '{"_rev": "1-7c4a...", "marque": "Tesla",
+       -d '{"_rev": "1-c3b91afa4ca93da2de212186cc349678",
+            "marque": "Tesla",
             "annee": 2012, "proprietaire": "Minh"}'
 ```
 
@@ -140,10 +141,22 @@ for cle, valeur in db.iterator(prefix=b"tx:"):
             "fields": ["_id", "marque", "annee"]}'
 ```
 
+> Lorsque vous aurez terminé les exemples du chapitre, les commandes suivantes libèrent les ressources :
+
+```
+% docker compose down -v
+```
+
+> Si le serveur a été démarré avec la commande docker run, utilisez plutôt la commande suivante :
+
+```
+% docker rm -f -v couchdb
+```
+
 
 ## 13.9 Étude de cas : un registre des propriétaires de véhicules
 
-> Reprenons l’exemple du chapitre 1 : un registre des propriétaires successifs de véhicules, où chaque transfert de propriété doit être conservé et où toute altération doit être détectable. Nous construisons ce registre au-dessus de LevelDB, dans un répertoire distinct de celui de la section 13.5, don…
+> Reprenons l’exemple du chapitre 1 : un registre des propriétaires successifs de véhicules, où chaque transfert de propriété doit être conservé et où toute altération doit être détectable. Nous construisons ce registre au-dessus de LevelDB, dans un répertoire distinct de celui de la section 13.5,…
 
 ```
 import hashlib, json, shutil, time, plyvel
@@ -175,7 +188,7 @@ def ajouter(vin: str, proprietaire: str) -> dict:
     return tx
 ```
 
-> La fonction ajouter écrit deux clés dans le même lot atomique : l’entrée du journal (tx:), qui ne sera plus jamais modifiée, et l’état courant du véhicule (vin:), qui donne le propriétaire actuel sans relire tout l’historique. C’est exactement la séparation entre le registre et l’état du monde de Hy…
+> La fonction ajouter écrit deux clés dans le même lot atomique : l’entrée du journal (tx:), qui ne sera plus jamais modifiée, et l’état courant du véhicule (vin:), qui donne le propriétaire actuel sans relire tout l’historique. C’est exactement la séparation entre le registre et l’état du monde de…
 
 ```
 def verifier(publie: str = None) -> bool:
@@ -202,27 +215,28 @@ print(verifier(publie))        # True
 
 ## Récupérer le code fourni
 
-> Modalités : en équipes d’au moins deux personnes
-
 ```
-# Cloner le repo avec le code pré-écrit
-git clone https://github.com/rodNTprojects/leveldb-tp.git
-cd leveldb-tp
+# Cloner le dépôt du livre (si ce n’est pas déjà fait)
+git clone https://github.com/aapril/bd-modernes.git
+cd bd-modernes/ch13-registre
 
-# Installer dépendances
+# Extraire les données, communes aux deux TP (Linux/macOS)
+unzip -o donnees/olist.zip -d donnees
+# Windows (PowerShell)
+Expand-Archive donnees\olist.zip donnees -Force
+
+cd tp-leveldb
+
+# Installer les dépendances Go
 go mod download
 ```
 
 
 ## Compiler tous les outils
 
-> Linux/macOS:
+> Linux/macOS :
 
 ```
-# Utiliser le Makefile
-make build
-
-# Ou manuellement:
 go build -o bin/setup ./cmd/setup
 go build -o bin/loader ./cmd/loader
 go build -o bin/query ./cmd/query
@@ -230,7 +244,7 @@ go build -o bin/replicator ./cmd/replicator
 go build -o bin/compare ./cmd/compare
 ```
 
-> Windows:
+> Windows :
 
 ```
 # Compilation manuelle
@@ -248,10 +262,10 @@ go build -o bin\compare.exe .\cmd\compare
 
 ## Données de test
 
-> Le dossier data/ contient des fichiers CSV avec des données de test (par exemple un maximum de 18 000 documents):
+> Le dossier ch13-registre/donnees, commun aux deux TP, contient des fichiers CSV avec des données de test (par exemple un maximum de 18 000 documents) :
 
 ```
-data/
+donnees/
 ├── orders.csv
 ├── products.csv
 ├── sellers.csv
@@ -259,20 +273,20 @@ data/
 └── ...
 ```
 
-> Note: Vous pouvez limiter le nombre de documents à charger avec l’option -limit :
+> Note : Vous pouvez limiter le nombre de documents à charger avec l’option -limit :
 
 ```
 # Linux/macOS:
-./bin/loader -csv ./data -limit 1000
+./bin/loader -csv ../donnees -limit 1000
 
 # Windows:
-.\bin\loader.exe -csv .\data -limit 1000
+.\bin\loader.exe -csv ..\donnees -limit 1000
 ```
 
 
 ## Mission 0.1 : comprendre l’architecture de LevelDB
 
-> Action:
+> Action :
 
 ```
 # 1. Initialiser les nœuds
@@ -294,13 +308,13 @@ Get-ChildItem -Force leveldb-stores\node1
 # Windows (cmd):
 dir /S leveldb-stores\node1
 
-# Exemple de sortie attendue:
+# Exemple de sortie après l’étape 1 :
 # leveldb-stores/node1/
-# ├── 000005.ldb          # SSTable (fichier trié)
-# ├── 000006.log          # Write-Ahead Log (WAL)
-# ├── CURRENT             # Pointeur version actuelle
+# ├── 000001.log          # Journal d’écriture (WAL)
+# ├── CURRENT             # Désigne le MANIFEST courant
 # ├── LOCK                # Verrou
-# └── MANIFEST-000004     # Métadonnées
+# ├── LOG                 # Journal de diagnostic
+# └── MANIFEST-000000     # Métadonnées
 ```
 
 
@@ -332,16 +346,16 @@ go run missions\mission_0_3.go
 
 ## Mission 0.4 : instantané et restauration
 
-> Action:
+> Action :
 
 ```
 # 1. Charger quelques données de test
 
 # Linux/macOS:
-./bin/loader -csv ./data -limit 1000
+./bin/loader -csv ../donnees -limit 1000
 
 # Windows:
-.\bin\loader.exe -csv .\data -limit 1000
+.\bin\loader.exe -csv ..\donnees -limit 1000
 
 # 2. Vérifier le nombre de documents
 
@@ -360,7 +374,7 @@ go run missions\mission_0_3.go
 .\bin\setup.exe -snapshot node1
 ```
 
-> Maintenant, simulons un changement de données : Exécuter le script du fichier mission_0_4_modify.go qui a été fourni
+> Maintenant, simulons un changement de données : Exécuter le script du fichier mission_0_4_modify.go qui a été fourni
 
 ```
 # Exécuter la modification
@@ -423,7 +437,7 @@ go run missions\mission_1_1.go
 
 ## Mission 1.2 : réplication manuelle
 
-> Expérience 1 : Réplication simple
+> Expérience 1 : Réplication simple
 
 ```
 # 1. Export node1 → fichier JSON
@@ -466,7 +480,7 @@ go run missions\test_conflict.go
 
 ## Mission 1.3 : compactage manuel
 
-> Action:
+> Action :
 
 ```
 # 1. Nettoyer les nœuds existants
@@ -474,12 +488,12 @@ go run missions\test_conflict.go
 # Linux/macOS:
 ./bin/setup -clean
 ./bin/setup
-./bin/loader -csv ./data -limit 1000
+./bin/loader -csv ../donnees -limit 1000
 
 # Windows:
 .\bin\setup.exe -clean
 .\bin\setup.exe
-.\bin\loader.exe -csv .\data -limit 1000
+.\bin\loader.exe -csv ..\donnees -limit 1000
 
 # 2. Ajouter des données par petits lots pour créer plusieurs fichiers
 # Exécuter un des scripts de chargement par lot de 500 fichiers avec offset suivant: scripts/load_batches.sh, scripts/load_batches.ps1, scripts/load_batches.bat
@@ -535,7 +549,15 @@ dir leveldb-stores\node1\*.ldb
 
 ## Mission 1.4 : banc d’essai et analyse
 
-> <!-- -->
+> Préparation : le banc d’essai se connecte à un serveur CouchDB sur http://localhost:5987. Si la grappe du travail pratique CouchDB (section 13.11) n’est pas démarrée, lancez un serveur temporaire :
+
+```
+% docker run -d --name couchdb-banc -p 127.0.0.1:5987:5984 \
+      -e COUCHDB_USER=admin -e COUCHDB_PASSWORD=ecommerce2024 \
+      couchdb:3
+```
+
+> Le programme crée lui-même la base de données, charge les documents et compare les résultats avec LevelDB.
 
 ```
 # Exécuter le benchmark
@@ -548,25 +570,32 @@ dir leveldb-stores\node1\*.ldb
 ```
 
 
-## Dataset
+## 13.10.6 Critères d’évaluation
 
-> scripts/load_batches.bat - chargement par batch avec offset sur cmd.
+> Une fois les captures d’écran et les résultats conservés, les commandes suivantes, exécutées dans le dossier tp-leveldb, suppriment les nœuds, les copies et, le cas échéant, le serveur temporaire :
 
 ```
-data/*.csv.
+% ./bin/setup -clean
+% rm -rf snapshots/node1_*
+% docker rm -f -v couchdb-banc
 ```
 
 
 ## Installation
 
-> Navigateur Web récent.
-
 ```
-# Cloner le projet
-git clone https://github.com/rodNTprojects/couchdb-tp.git
-cd couchdb-tp
+# Cloner le dépôt du livre (si ce n’est pas déjà fait)
+git clone https://github.com/aapril/bd-modernes.git
+cd bd-modernes/ch13-registre
 
-# Télécharger les dépendances Go
+# Extraire les données, communes aux deux TP (Linux/macOS)
+unzip -o donnees/olist.zip -d donnees
+# Windows (PowerShell)
+Expand-Archive donnees\olist.zip donnees -Force
+
+cd tp-couchdb
+
+# Installer les dépendances Go
 go mod download
 ```
 
@@ -591,12 +620,6 @@ go build -o bin/monitor ./cmd/monitor
 go build -o bin/cleanup ./cmd/cleanup
 ```
 
-> Alternative avec Makefile (Linux/macOS uniquement) :
-
-```
-make build
-```
-
 
 ## Démarrage de la grappe Docker
 
@@ -612,16 +635,12 @@ docker ps
 
 ## 13.11.4 Structure du projet
 
-> Le TP se base sur un modèle e-commerce SQL : customers, geolocation, orders, order_items, order_payments, order_reviews, products, product_category_name_translation, sellers, leads_qualified, leads_closed
-
 ```
-couchdb-tp/
-├── README.md                          # Ce fichier
+tp-couchdb/
+├── TP_IND500_CouchDB.md                # Ce fichier
 ├── go.mod                             # Dépendances Go
-├── Makefile                           # Automatisation (Linux/macOS)
 ├── docker/
 │   └── docker-compose-cluster.yml     # Configuration 4 nœuds
-├── data/                              # Fichiers CSV source
 ├── cmd/                               # Applications exécutables
 │   ├── setup/main.go                  # Configuration cluster
 │   ├── loader/main.go                 # Chargement données
@@ -632,12 +651,11 @@ couchdb-tp/
 │   └── conflict-resolver/main.go      # Résolution conflits
 ├── pkg/                               # Packages réutilisables
 │   ├── client/client.go               # Client HTTP CouchDB
-│   ├── cluster/cluster.go             # Gestion cluster
+│   ├── cluster/cluster.go             # Cluster (réplications à compléter)
 │   ├── loader/loader.go               # Logique chargement
 │   ├── monitor/monitor.go             # Logique surveillance
 │   └── conflict/resolver.go           # Résolution conflits
-├── bin/                               # Binaires compilés
-└── config.go                          # Configuration cluster (à compléter)
+└── bin/                               # Binaires compilés
 ```
 
 
@@ -793,13 +811,13 @@ go build -o bin/setup ./cmd/setup
 > Windows :
 
 ```
-.\bin\loader.exe -csv .\data -verbose
+.\bin\loader.exe -csv ..\donnees -verbose
 ```
 
 > Linux/macOS :
 
 ```
-./bin/loader -csv ./data -verbose
+./bin/loader -csv ../donnees -verbose
 ```
 
 > Tous systèmes :
@@ -1041,13 +1059,13 @@ function(keys, values, rereduce) {
 # Équipe A - Tests
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/integrity_verification"
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/outage_impact_audit"
-curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/geographic_distribution"
+curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/geographic_distribution?group=true"
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/node_sync_performance"
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true"
 
 # Équipe B - Tests
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/pipeline_resilience"
-curl "http://admin:ecommerce2024@localhost:5989/ecommerce_sellers/_design/sales_audit/_view/partner_certification"
+curl "http://admin:ecommerce2024@localhost:5989/ecommerce_sellers/_design/sales_audit/_view/partner_certification?group=true"
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/user_action_audit"
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/post_incident_distribution"
 curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?reduce=true&group=true"
@@ -1066,7 +1084,7 @@ curl "http://admin:ecommerce2024@localhost:5987/ecommerce_leads" | grep -o '"doc
 
 ## Tests de performance comparative
 
-> Équipe B :
+> Équipe B :
 
 ```
 curl -w "\nTemps NA1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"
@@ -1088,4 +1106,13 @@ curl -w "\nTemps EU1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:59
 
 ```
 curl -w "\nTemps AP1: %{time_total}s\n" "http://admin:ecommerce2024@localhost:5990/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true"
+```
+
+
+## Étape 3
+
+> Une fois les livrables produits, la commande suivante, exécutée dans le dossier tp-couchdb, supprime les quatre nœuds et leurs données :
+
+```
+% docker compose -f docker/docker-compose-cluster.yml down -v
 ```

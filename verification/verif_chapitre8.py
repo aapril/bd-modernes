@@ -86,6 +86,23 @@ print("-- avec les deux filtres")
 voir(collection.query(query_texts=["activités de raquette"], n_results=2,
                       where={"Date": "2025"}, where_document={"$contains": "yoga"}))
 
+titre("8.4.1 fonction de plongement par défaut (ONNX Runtime)")
+defaut = client.get_collection("defaut")
+defaut.add(ids=["d1", "d2"], documents=["Le club ouvre une ligue de badminton.", "Le cours de yoga du samedi est complet."])
+v = defaut.get(ids=["d1"], include=["embeddings"])["embeddings"][0]
+print("dimension:", len(v), "| longueur du vecteur:", round(math.sqrt(sum(float(x) ** 2 for x in v)), 4))
+voir(defaut.query(query_texts=["activités de raquette"], n_results=2))
+
+titre("8.3 PersistentClient : la collection survit à un second processus")
+import subprocess, tempfile
+dossier = tempfile.mkdtemp()
+persistant = chromadb.PersistentClient(path=dossier)
+persistant.create_collection(name="nom", embedding_function=emb_fn).add(ids=["p1"], documents=["Le tournoi de tennis aura lieu en juin."])
+code = ("import sys, chromadb; c = chromadb.PersistentClient(path=sys.argv[1]).get_collection('nom'); "
+        "print('relu :', c.count(), c.get()['documents'], c.query(query_texts=['tournoi'], n_results=1)['ids'])")
+r = subprocess.run([sys.executable, "-c", code, dossier], capture_output=True, text=True)
+print(r.stdout, r.stderr[-1500:] if r.returncode else "", sep="")
+
 titre("Exercice 8.1")
 for nom, x, y in (("(a, b)", (1, 2, 2), (2, 4, 4)), ("(a, c)", (1, 2, 2), (2, -1, 0))):
     l2 = sum((i - j) ** 2 for i, j in zip(x, y))

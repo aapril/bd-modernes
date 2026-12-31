@@ -633,7 +633,7 @@ LIKE '___________T______2';
 
 ```
 SELECT RPAD(nom,10,'+') 
-FROM activités
+FROM activités;
 ```
 
 > La fonction SUBSTRING extrait une partie d’une chaîne à partir d’une position donnée et pour une longueur déterminée. En SQL, la première position d’une chaîne est 1, et non 0 comme dans plusieurs langages de programmation. La forme générale est SUBSTRING(chaîne FROM début FOR longueur); PostgreSQL …

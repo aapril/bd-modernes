@@ -12,12 +12,12 @@ bloc() { echo; echo "===========================================================
 echo "# Corrigé Neo4j ; $(date)"; echo "# $(uname -a)"
 docker info >/dev/null 2>&1 || stop "Docker Desktop n'est pas démarré"
 cd ch07-neo4j || exit 1
-for d in Neo4j_projet leveldb-tp; do
+for d in Neo4j_projet; do
   if [ -d "$d" ]; then git -C "$d" pull -q --ff-only || stop "mise à jour de $d"
   else git clone -q "https://github.com/rodNTprojects/$d.git" || stop "clonage de $d"; fi
   echo "$d : $(git -C "$d" log -1 --format='%h %ad' --date=short)"
 done
-cp leveldb-tp/data/*.csv import/ || stop "copie des fichiers CSV"
+unzip -qo ../ch13-registre/donnees/olist.zip -d import/ || stop "extraction des fichiers CSV"
 docker compose down -v >/dev/null 2>&1
 docker compose up -d || stop "démarrage de Neo4j"
 pret=0
@@ -375,11 +375,13 @@ DROP INDEX review_score IF EXISTS;
 // 1. AVANT : requête sans index
 PROFILE
 MATCH (r:Review {score: 5})<-[:WROTE]-(c:Customer)
-WITH DISTINCT c
-MATCH (c)-[:PLACED]->(:Order)-[:CONTAINS]->(oi:OrderItem)
-WITH c, sum(oi.price) AS total_spent
+WITH collect(DISTINCT c.customer_unique_id) AS clients_note_5
+MATCH (c2:Customer)-[:PLACED]->(:Order)-[:CONTAINS]->(oi:OrderItem)
+WHERE c2.customer_unique_id IN clients_note_5
+WITH c2.customer_unique_id AS customer_unique_id,
+     sum(oi.price) AS total_spent
 WHERE total_spent > 500
-RETURN c.customer_id AS customer_id, round(total_spent, 2) AS total_spent
+RETURN customer_unique_id, round(total_spent, 2) AS total_spent
 ORDER BY total_spent DESC;
 // Relever : db hits, temps. Plan attendu : NodeByLabelScan (Review) + Filter (score = 5)
 // 2. Créer l'index approprié
@@ -389,25 +391,25 @@ CALL db.awaitIndexes();
 // 3. APRÈS : même requête, réexécutée
 PROFILE
 MATCH (r:Review {score: 5})<-[:WROTE]-(c:Customer)
-WITH DISTINCT c
-MATCH (c)-[:PLACED]->(:Order)-[:CONTAINS]->(oi:OrderItem)
-WITH c, sum(oi.price) AS total_spent
+WITH collect(DISTINCT c.customer_unique_id) AS clients_note_5
+MATCH (c2:Customer)-[:PLACED]->(:Order)-[:CONTAINS]->(oi:OrderItem)
+WHERE c2.customer_unique_id IN clients_note_5
+WITH c2.customer_unique_id AS customer_unique_id,
+     sum(oi.price) AS total_spent
 WHERE total_spent > 500
-RETURN c.customer_id AS customer_id, round(total_spent, 2) AS total_spent
+RETURN customer_unique_id, round(total_spent, 2) AS total_spent
 ORDER BY total_spent DESC;
 // Relever : db hits, temps. Plan attendu : NodeIndexSeek sur Review(score)
-// 4. Documentation attendue (mesures de référence sur la base de test)
-// - AVANT : NodeByLabelScan sur Review + Filter → ≈ 1 125 000 db hits au total
-// - APRÈS : NodeIndexSeek sur Review(score)     → ≈ 887 000 db hits au total
-// - Gain : ≈ -21 % sur le total ; ≈ -81 % sur la lecture des avis (295 245 → 56 911)
-// - Résultat identique avant / après : 1 999 clients
-// - Index créé : review_score sur Review(score), justifié par le filtre score = 5
-// - Gain limité, pour deux raisons attendues dans la justification :
-//   * faible sélectivité : environ 58 % des avis ont la note 5 ;
-//   * les parcours WROTE / PLACED / CONTAINS (≈ 700 000 db hits) ne changent pas,
-//     car aucun index de propriété ne peut les accélérer.
-// - Les chiffres exacts varient selon la machine et la version de Neo4j : comparer
-//   les ordres de grandeur, pas les valeurs exactes.
+// 4. Mesures de référence (Neo4j 2026.11.0 Community, moteur slotted, Cypher 25)
+// - AVANT : NodeByLabelScan (Review) + Filter : 1 048 762 db hits
+// - APRÈS : NodeIndexSeek sur Review(score) : 908 852 db hits
+// - Gain : -13 % sur le total ; -71 % sur la lecture des avis (196 821 → 56 911)
+// - Résultat identique avant et après : 2 128 clients
+// - Gain limité : environ 58 % des avis ont la note 5 (faible sélectivité), et le
+//   reste du plan (851 941 db hits) ne change pas
+// - Mémoire totale : 10 057 912 octets
+// - Neo4j 5.26.7 Enterprise (moteur pipelined) : 1 547 627 → 1 309 307 db hits ;
+//   lecture des avis : 295 231 → 56 911
 FIN_CY
 
 bloc "Défi 6B"
@@ -446,9 +448,6 @@ FIN_CY
 
 a3="$(sed -n '/^== Défi 3A/,/^== Défi 3B/p' "$OUT" | grep -m1 -o '29997\.36')"
 if [ -n "$a3" ]; then BILAN="${BILAN}OK     3A : revenu 29997.36 présent"$'\n'; else BILAN="${BILAN}ÉCART  3A : revenu 29997.36 absent"$'\n'; fi
-BASE="MATCH (r:Review {score: 5})<-[:WROTE]-(c:Customer)"
-FIN="-[:PLACED]->(:Order)-[:CONTAINS]->(oi:OrderItem)"
-controle "6A, lignes par customer_id" 1999 "$BASE WITH DISTINCT c MATCH (c)$FIN WITH c, sum(oi.price) AS t WHERE t > 500 RETURN count(*);"
 controle "6A, clients par customer_unique_id" 2128 "MATCH (c:Customer) WITH c.customer_unique_id AS u, collect(c) AS comptes WHERE any(x IN comptes WHERE EXISTS { (x)-[:WROTE]->(:Review {score: 5}) }) UNWIND comptes AS c2 MATCH (c2)-[:PLACED]->(:Order)-[:CONTAINS]->(oi:OrderItem) WITH u, sum(oi.price) AS t WHERE t > 500 RETURN count(*);"
 bloc "Index présents à la fin"
 echo "SHOW INDEXES YIELD name, labelsOrTypes, properties, state, readCount RETURN * ORDER BY name;" | cs

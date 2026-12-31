@@ -321,10 +321,10 @@ func (c *ClusterConfig) GetStatus() error {
 			docID := rowMap["id"].(string)
 
 			if strings.HasPrefix(docID, "ledger_replication_") {
-				// Extraire le nom de la base
+				// Extraire le nom de la base : ledger_replication_<source>_to_<cible>_<base>
 				parts := strings.Split(docID, "_")
-				if len(parts) >= 4 {
-					dbName := strings.Join(parts[3:], "_")
+				if len(parts) >= 6 {
+					dbName := strings.Join(parts[5:], "_")
 					replicationCount[dbName]++
 				}
 			}

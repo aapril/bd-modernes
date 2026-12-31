@@ -7,14 +7,16 @@
 # au besoin la propriété Snappy à conf/hbase-site.xml (avec une copie de l'original).
 
 ls bin/hbase >/dev/null 2>&1 || { echo "ERREUR : lancez ce script depuis le dossier de HBase."; exit 1; }
-if [ -d "$HOME/Desktop" ]; then SORTIE="$HOME/Desktop/resultats_chapitre9.txt"; else SORTIE="$PWD/resultats_chapitre9.txt"; fi
+if [ -n "$SORTIE" ]; then :; elif [ -d "$HOME/Desktop" ]; then SORTIE="$HOME/Desktop/resultats_chapitre9.txt"; else SORTIE="$PWD/resultats_chapitre9.txt"; fi
 exec > >(tee "$SORTIE") 2>&1
 
 titre() { echo; echo "=================== $1"; }
 
 titre "Environnement"
 sw_vers 2>/dev/null | head -2
-java -version 2>&1 | head -1
+echo "JAVA_HOME=$JAVA_HOME"
+"${JAVA_HOME:+$JAVA_HOME/bin/}java" -version 2>&1 | head -1
+[ -x /usr/libexec/java_home ] && echo "java_home -v 17 : $(/usr/libexec/java_home -v 17 2>&1)"
 echo "Dossier : $PWD"
 bin/hbase version 2>/dev/null | head -1
 
@@ -49,24 +51,31 @@ EOF
 
 titre "9.4.1 à 9.4.4 Shell"
 bin/hbase shell <<'EOF'
-create 'membres', {NAME => 'info', VERSIONS => 1}, {NAME => 'activite', VERSIONS => 3, TTL => 31536000}
+create 'membres',
+       {NAME => 'info', VERSIONS => 1},
+       {NAME => 'activite', VERSIONS => 3, TTL => 31536000}
 describe 'membres'
 list
-put 'membres', 'membre#0027', 'info:nom', 'Tremblay'
-put 'membres', 'membre#0027', 'info:prenom', 'Julie'
+put 'membres', 'membre#0027', 'info:nom',        'Tremblay'
+put 'membres', 'membre#0027', 'info:prenom',     'Julie'
 put 'membres', 'membre#0027', 'activite:tennis', '14'
 put 'membres', 'membre#0027', 'activite:tennis', '15'
 put 'membres', 'membre#0027', 'activite:tennis', '16'
-put 'membres', 'membre#0044', 'info:nom', 'Nguyen'
+put 'membres', 'membre#0044', 'info:nom',        'Nguyen'
+
 get 'membres', 'membre#0027'
 get 'membres', 'membre#0027', 'info'
-get 'membres', 'membre#0027', {COLUMN => 'activite:tennis', VERSIONS => 3}
+get 'membres', 'membre#0027', {COLUMN => 'activite:tennis',
+                               VERSIONS => 3}
 incr 'membres', 'membre#0027', 'activite:tennis', 1
 incr 'membres', 'membre#0027', 'activite:squash', 1
 get_counter 'membres', 'membre#0027', 'activite:squash'
-scan 'membres', {STARTROW => 'membre#0020', STOPROW => 'membre#0050'}
-scan 'membres', {ROWPREFIXFILTER => 'membre#00', COLUMNS => ['info:nom'], LIMIT => 10}
-scan 'membres', {FILTER => "SingleColumnValueFilter('info','nom',=,'binary:Tremblay')"}
+scan 'membres', {STARTROW => 'membre#0020',
+                 STOPROW  => 'membre#0050'}
+scan 'membres', {ROWPREFIXFILTER => 'membre#00',
+                 COLUMNS => ['info:nom'], LIMIT => 10}
+scan 'membres', {FILTER =>
+  "SingleColumnValueFilter('info','nom',=,'binary:Tremblay')"}
 put 'membres', 'membre#0027', 'activite:escalade', '2'
 put 'membres', 'membre#0027', 'sante:allergies', 'aucune'
 put 'membres', 'membre#0027', 'activite:tennis', '17'
@@ -80,6 +89,7 @@ EOF
 
 titre "9.4.5 Fonctionnement interne"
 bin/hbase shell <<'EOF'
+describe 'membres'
 scan 'hbase:meta', {ROWPREFIXFILTER => 'membres', COLUMNS => ['info:server']}
 list_regions 'membres'
 flush 'membres'
@@ -173,7 +183,10 @@ javac -cp "$(bin/hbase classpath)" Membres.java && java -cp "$(bin/hbase classpa
 
 titre "9.6 Étude de cas"
 bin/hbase shell <<'EOF'
-create 'passages_par_membre', {NAME => 'p', VERSIONS => 1, COMPRESSION => 'SNAPPY', TTL => 94608000}, {SPLITS => ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15']}
+create 'passages_par_membre', {NAME => 'p', VERSIONS => 1,
+         COMPRESSION => 'SNAPPY', TTL => 94608000},
+       {SPLITS => ['01','02','03','04','05','06','07','08',
+                   '09','10','11','12','13','14','15']}
 sel = '%02d' % (27 % 16)
 inv = java.lang.Long::MAX_VALUE - Time.utc(2024, 11, 13, 23, 5).to_i * 1000
 puts "#{sel}#0000027##{inv}"
@@ -191,11 +204,16 @@ EOF
 titre "A14 Exercice 9.3"
 bin/hbase shell <<'EOF'
 create 'reservations', {NAME => 'r', VERSIONS => 3}
-put 'reservations', 'terrain07#20241114#1800', 'r:statut', 'DEMANDEE'
-put 'reservations', 'terrain07#20241114#1800', 'r:statut', 'CONFIRMEE'
-put 'reservations', 'terrain07#20241114#1800', 'r:statut', 'PAYEE'
-get 'reservations', 'terrain07#20241114#1800', {COLUMN => 'r:statut', VERSIONS => 3}
-scan 'reservations', {ROWPREFIXFILTER => 'terrain07#20241114#'}
+put 'reservations', 'terrain07#20241114#1800', 'r:statut',
+    'DEMANDEE'
+put 'reservations', 'terrain07#20241114#1800', 'r:statut',
+    'CONFIRMEE'
+put 'reservations', 'terrain07#20241114#1800', 'r:statut',
+    'PAYEE'
+get 'reservations', 'terrain07#20241114#1800',
+    {COLUMN => 'r:statut', VERSIONS => 3}
+scan 'reservations',
+    {ROWPREFIXFILTER => 'terrain07#20241114#'}
 scan 'reservations', {STARTROW => 'terrain07#20241114#', STOPROW => 'terrain07#20241115#'}
 EOF
 

@@ -6,7 +6,7 @@
 - le serveur PostgreSQL du chapitre 2, pour l’étude de cas de la section 4.7,
 - Python 3.12 ou plus récent, pour les programmes de l’étude de cas.
 
-Les commandes du chapitre ont été vérifiées avec Redis 8.10.2 ; le dépôt utilise l’image redis:8.10 et Redis Insight.
+Les commandes du chapitre ont été vérifiées avec Redis 8.10.5 ; le dépôt utilise l’image redis:8.10 et Redis Insight.
 
 ## 2. Installer
 

@@ -1,6 +1,6 @@
 # Les bases de données modernes : dépôt compagnon
 
-Ce dépôt accompagne le livre *Les bases de données modernes* (Alain April et Mathieu Dupuis, Édition Smart, 2026).
+Ce dépôt accompagne le livre *Les bases de données modernes* (Alain April, Mathieu Dupuis et Sion Israel Sion, 2027), publié par ses auteurs. La version PDF du livre est gratuite et offerte sur ce site ; cette gratuité ne s’applique pas à la version papier.
 Il contient, pour chaque chapitre pratique, les fichiers nécessaires pour installer la technologie, charger les données et vérifier vos résultats sans aide extérieure.
 
 ## Obtenir le dépôt
@@ -17,6 +17,7 @@ Sans Git, téléchargez l’archive ZIP à partir de la page du dépôt (bouton 
 - **Docker Desktop** (Windows 10 ou 11 avec WSL 2, une version de macOS encore prise en charge par Docker, soit la version courante ou l’une des deux précédentes, puces Intel ou Apple) ou Docker Engine avec le module compose sous Linux. Réservez-lui au moins 4 Go de mémoire, sur un ordinateur qui en compte au moins 8.
 - **Git**, pour cloner ce dépôt et ceux des travaux pratiques.
 - **Python 3.12** pour les chapitres 3, 4, 8, 10, 11 et 13 (3.12 plutôt que 3.13 : plyvel, au chapitre 13, n’est offert précompilé que pour 3.12 sous Linux).
+- Sous macOS, `python3` peut désigner une version plus ancienne (la 3.9 des outils d’Apple) : vérifiez avec `python3 --version` et, au besoin, écrivez `python3.12` au lieu de `python3` pour créer l’environnement virtuel.
 - **Un JDK 21 et Maven 3.9** pour les chapitres 3, 9 (JDK 17) et 12.
 - **Node.js 22 LTS** pour les chapitres 3 et 5.
 - **uv**, le gestionnaire de paquets recommandé par Dagster, pour le chapitre 10.
@@ -68,12 +69,25 @@ Chaque dossier `chNN-…` contient un `README.md` qui suit toujours les mêmes s
 prérequis, installation, autres méthodes, vérification, chargement des données, problèmes fréquents, arrêt et nettoyage.
 Il contient aussi `exemples_du_livre.md`, qui reprend tous les blocs de code du chapitre dans l’ordre, pour que vous puissiez les copier.
 
-## Licences des données
+## Auteurs
 
-- Club Sportif (chapitres 2, 3, 4, 10, 11) : adapté de PostgreSQL Exercises d’Alisdair Owens, données sous licence de type BSD.
-- Commerce électronique (chapitres 7 et 13) : jeu de données public Olist, distribué par ses auteurs sur Kaggle sous licence CC BY-NC-SA 4.0.
-- Données de l’étude de cas du chapitre 3 (clients, films, personnes) : les clients sont fictifs, générés pour le laboratoire du cours.
+Le livre et ce dépôt ont pour auteurs **Alain April**, **Mathieu Dupuis** et **Sion Israel Sion**.
+Rodrigue Tonga Naha a rédigé les essais et les exercices du chapitre 7 et préparé les travaux pratiques du chapitre 13. Élaine Soucy a rédigé le chapitre 8 du livre.
 
-## Licence du code
+## Licences
 
-Le code et les scripts de ce dépôt sont distribués sous licence MIT (fichier `LICENSE`). Les données et les dépôts externes conservent leurs propres licences. Les travaux pratiques du chapitre 13 (ch13-registre/tp-leveldb et tp-couchdb) ont été préparés par Rodrigue ([rodNTprojects](https://github.com/rodNTprojects)) et sont reproduits avec son autorisation ; leurs données (ch13-registre/donnees) sont sous licence CC BY-NC-SA 4.0.
+Le livre et le dépôt n’ont pas la même licence. Ce tableau reprend celles de la page « Licence du livre ».
+
+| Élément | Licence |
+|---|---|
+| Texte et figures du livre, sauf les exceptions ci-dessous | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr) |
+| Annexe A2 du livre, « Mise à l’échelle de CouchDB », traduite et adaptée d’un [billet de Gareth Bowen](https://gareth.nz/couchdb-filtered-replication.html) | © Gareth Bowen, utilisée avec son autorisation ; aucune licence Creative Commons |
+| Questions et requêtes du chapitre 2 adaptées de [PostgreSQL Exercises](https://pgexercises.com/), d’Alisdair Owens | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr) |
+| Données du Club Sportif (chapitres 2, 3, 4, 10 et 11), adaptées du même site | licence de type BSD |
+| Données de commerce électronique d’Olist (`ch13-registre/donnees`, chapitres 7 et 13), publiées sur Kaggle | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) |
+| Autres exemples de code et scripts du livre et de ce dépôt | [MIT](LICENSE) |
+
+Les extraits du livre cités dans les fichiers `exemples_du_livre.md` gardent la licence du livre ; les blocs de code suivent le tableau.
+Les données de l’étude de cas du chapitre 3 (clients, films, personnes) ont été préparées pour le laboratoire du cours ; les clients sont fictifs.
+Les travaux pratiques du chapitre 13 (`ch13-registre/tp-leveldb` et `tp-couchdb`) sont reproduits avec l’autorisation de Rodrigue ([rodNTprojects](https://github.com/rodNTprojects)).
+Les dépôts externes conservent leurs propres licences.

@@ -1,9 +1,10 @@
-boto3>=1.35
+# s3fs d'abord, boto3 en dernier : pip trouve ainsi plus vite des versions compatibles entre elles
+s3fs>=2025.5
 duckdb>=1.1
 pandas>=2.2
 pyarrow>=17
-s3fs>=2025.5
 fsspec>=2025.5
 psycopg[binary]>=3.2
 sqlalchemy>=2.0
 pyiceberg[sql-sqlite,pyarrow]>=0.10
+boto3>=1.35

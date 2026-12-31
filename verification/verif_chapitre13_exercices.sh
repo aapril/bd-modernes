@@ -2,6 +2,7 @@
 # Vérifie les exercices 13.1 à 13.3 tels qu'ils figurent à l'annexe A18.
 # Usage : ./verification/verif_chapitre13_exercices.sh
 cd "$(dirname "$0")/.." || exit 1
+export COMPOSE_PROGRESS=quiet
 COMPOSE=ch13-registre/compose.yaml
 if [ ! -f "$COMPOSE" ] || [ ! -f ch13-registre/registre.py ]; then
   echo "Arrêt : ce script n'est pas dans le dossier verification du dépôt ($(pwd))."; exit 1
@@ -13,15 +14,9 @@ echo "# Chapitre 13 : exercices ; $(date)"; echo "# $(uname -a)"
 ECHECS=0
 verifie() { if [ -n "$2" ] && [ "$2" = "$3" ]; then echo "OK    $1"; else echo "ÉCHEC $1 : attendu « $2 », obtenu « $3 »"; ECHECS=$((ECHECS+1)); fi; }
 bloc() { echo; echo "== $1"; }
-T="$(mktemp -d)"; V="$T/venv"
-if command -v brew >/dev/null 2>&1; then
-  export CPPFLAGS="-I$(brew --prefix)/include -fno-rtti" LDFLAGS="-L$(brew --prefix)/lib"
-fi
-if command -v uv >/dev/null 2>&1; then
-  uv venv -q -p 3.12 "$V" && uv pip install -q --no-cache -p "$V/bin/python" -r ch13-registre/requirements.txt
-else
-  python3.12 -m venv "$V" && "$V/bin/pip" install -q --no-cache-dir -r ch13-registre/requirements.txt
-fi
+T="$(mktemp -d)"
+source verification/plyvel_commun.sh
+preparer_plyvel "$T"
 
 bloc "Exercice 13.1 : parcours par plage"
 cat > "$T/ex131.py" <<'PY'
@@ -37,7 +32,7 @@ for cle, val in db.iterator(start=b"tx:000002",
     print(cle.decode(), val.decode())
 PY
 rm -rf /tmp/ex131
-R1="$("$V/bin/python" "$T/ex131.py" 2>&1)"; echo "$R1"
+R1="$(py "$T/ex131.py" 2>&1)"; echo "$R1"
 verifie "transactions 2 à 4" "tx:000002 transaction 2,tx:000003 transaction 3,tx:000004 transaction 4" "$(echo "$R1" | paste -sd, -)"
 rm -rf /tmp/ex131
 
@@ -54,9 +49,10 @@ def historique(vin: str) -> list:
 print(historique("5YJ3E1EA7JF000001"))
 PY
 } > "$T/ex132.py"
-R2="$("$V/bin/python" "$T/ex132.py" 2>&1 | tail -1)"; echo "$R2"
+R2="$(py "$T/ex132.py" 2>&1 | tail -1)"; echo "$R2"
 verifie "liste des propriétaires" "['PROP-0027', 'PROP-0044']" "$R2"
 rm -rf /tmp/registre_vehicules
+terminer_plyvel
 
 bloc "Exercice 13.3 : conflit de réplication"
 docker compose -f "$COMPOSE" down -v >/dev/null 2>&1; docker compose -f "$COMPOSE" up -d

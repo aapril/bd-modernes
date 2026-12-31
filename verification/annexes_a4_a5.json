@@ -1,0 +1,78 @@
+{
+ "mission_0_2": "// Ligne 1 : insérer le document\n// (err existe déjà : = et non :=)\nerr = client.Put(\"order:abc123\", order)\nif err != nil {\n    panic(err)\n}\nfmt.Println(\"Clé insérée: order:abc123\")\n\n// Ligne 2 : lire le document\nentry, err := client.Get(\"order:abc123\")\nif err != nil {\n    panic(err)\n}\nfmt.Printf(\"Données: %s\\n\", entry.Data)\nfmt.Printf(\"Hash: %s\\n\", entry.Hash)\n\n// Ligne 3 : vérifier l’intégrité\nvalid, err := client.VerifyIntegrity(\"order:abc123\")\nif err != nil || !valid {\n    panic(\"Hash invalide\")\n}\nfmt.Printf(\"Intégrité: %v\\n\", valid)",
+ "mission_0_3": "for i := 0; i < 100; i++ {\n    key := fmt.Sprintf(\"order:%05d\", i)\n    doc := map[string]interface{}{\n        \"order_id\": key,\n        \"amount\":   100.0 + float64(i),\n    }\n    entries[key] = doc\n}",
+ "mission_1_1": "    indexer.CreateIndex(\"order\", \"region\", region, key)",
+ "cluster": "    partialReplications := []struct {\n        Source string\n        Target string\n        Name   string\n    }{\n        // NA1 <-> NA2 (FOURNI)\n        {Source: \"NA1\", Target: \"NA2\", Name: \"na1_to_na2\"},\n        {Source: \"NA2\", Target: \"NA1\", Name: \"na2_to_na1\"},\n\n        // NA1 <-> EU1 (SOLUTION)\n        {Source: \"NA1\", Target: \"EU1\", Name: \"na1_to_eu1\"},\n        {Source: \"EU1\", Target: \"NA1\", Name: \"eu1_to_na1\"},\n\n        // NA1 <-> AP1 (SOLUTION)\n        {Source: \"NA1\", Target: \"AP1\", Name: \"na1_to_ap1\"},\n        {Source: \"AP1\", Target: \"NA1\", Name: \"ap1_to_na1\"},\n\n        // NA2 <-> EU1 (SOLUTION)\n        {Source: \"NA2\", Target: \"EU1\", Name: \"na2_to_eu1\"},\n        {Source: \"EU1\", Target: \"NA2\", Name: \"eu1_to_na2\"},\n\n        // NA2 <-> AP1 (SOLUTION)\n        {Source: \"NA2\", Target: \"AP1\", Name: \"na2_to_ap1\"},\n        {Source: \"AP1\", Target: \"NA2\", Name: \"ap1_to_na2\"},\n\n        // EU1 <-> AP1 (SOLUTION)\n        {Source: \"EU1\", Target: \"AP1\", Name: \"eu1_to_ap1\"},\n        {Source: \"AP1\", Target: \"EU1\", Name: \"ap1_to_eu1\"},\n    }",
+ "resolver": "// TODO 1 : la révision en conflit est-elle plus récente?\nif conflictTime.After(mainTime) {\n    // [journalisation fournie]\n    // TODO 2 : supprimer la révision principale\n    _, err := cr.client.Delete(fmt.Sprintf(\"/%s/%s?rev=%s\",\n        cr.dbName, docID, mainDoc.Rev))\n    if err != nil {\n        return fmt.Errorf(\"erreur suppression révision principale: %v\", err)\n    }\n} else {\n    // [journalisation fournie]\n    // TODO 3 : supprimer la révision en conflit\n    _, err := cr.client.Delete(fmt.Sprintf(\"/%s/%s?rev=%s\",\n        cr.dbName, docID, conflictRev))\n    if err != nil {\n        return fmt.Errorf(\"erreur suppression révision conflictuelle: %v\", err)\n    }\n}",
+ "vues": {
+  "ecommerce_orders/_design/audit": {
+   "integrity_verification": {
+    "map": "function(doc) {\n  if (doc.ledger_type === 'commercial_transaction' && doc.transaction_hash) {\n    emit(doc.audit_trail.source_node, {\n      order_id: doc.transaction_data ? doc.transaction_data.order_id : null,\n      transaction_hash: doc.transaction_hash,\n      integrity_status: doc.audit_trail.integrity_check,\n      created_at: doc.audit_trail.created_at\n    });\n  }\n}"
+   },
+   "outage_impact_audit": {
+    "map": "function(doc) {\n  if (doc.audit_trail && doc.audit_trail.created_at) {\n    var date = new Date(doc.audit_trail.created_at);\n    var month = date.getFullYear() + '-' + (date.getMonth() + 1).toString().padStart(2, '0');\n    var duringOutage = doc.audit_trail.modification === 'during_na2_outage' ||\n                      (doc.transaction_data && doc.transaction_data.modified_during_outage);\n\n    emit([month, doc.ledger_type, duringOutage ? 'during_outage' : 'normal'], {\n      id: doc._id,\n      source_node: doc.audit_trail.source_node,\n      outage_marker: duringOutage\n    });\n  }\n}"
+   },
+   "node_sync_performance": {
+    "map": "function(doc) {\n  if (doc.audit_trail && doc._rev) {\n    var revisionNumber = parseInt(doc._rev.split('-')[0]);\n    emit([doc.audit_trail.source_node, doc.ledger_type], {\n      doc_id: doc._id,\n      revision_count: revisionNumber,\n      has_conflicts: doc._conflicts ? doc._conflicts.length : 0,\n      sync_indicator: revisionNumber > 1 ? 'replicated' : 'original'\n    });\n  }\n}"
+   },
+   "conflict_detection": {
+    "map": "function(doc) {\n  if (doc._conflicts) {\n    emit(['conflict_detected', doc.ledger_type], {\n      doc_id: doc._id,\n      conflicts: doc._conflicts,\n      audit_source: doc.audit_trail.source_node\n    });\n  }\n  if (doc.audit_trail && doc.audit_trail.validation_hash) {\n    emit(['integrity_check', doc.audit_trail.validation_hash], {\n      doc_id: doc._id,\n      ledger_type: doc.ledger_type\n    });\n  }\n}",
+    "reduce": "_count"
+   },
+   "geographic_distribution": {
+    "map": "function(doc) {\n  if (doc.audit_trail && doc.audit_trail.source_node) {\n    // Extraire la région (2 premiers caractères)\n    var nodeRegion = doc.audit_trail.source_node.substring(0, 2); // NA, EU, AP\n\n    emit([nodeRegion, doc.ledger_type], {\n      doc_count: 1,\n      ledger_size: JSON.stringify(doc).length,\n      integrity_hash: doc.audit_trail.validation_hash\n    });\n  }\n}",
+    "reduce": "_count"
+   },
+   "conflicts_only_fast": {
+    "map": "function(doc) {\n  // FILTRAGE TRÈS TÔT - ne traiter QUE les docs avec conflits\n  if (doc._conflicts && doc._conflicts.length > 0) {\n    emit([doc.ledger_type, 'conflict'], {\n      doc_id: doc._id,\n      conflict_count: doc._conflicts.length,\n      conflicts: doc._conflicts,\n      source_node: doc.audit_trail ? doc.audit_trail.source_node : 'unknown'\n    });\n  }\n}\n// Reduce: LAISSER VIDE (pas de reduce pour voir les détails)"
+   }
+  },
+  "ecommerce_leads/_design/sales_audit": {
+   "pipeline_resilience": {
+    "map": "function(doc) {\n  if (doc.ledger_type === 'sales_pipeline') {\n    var hasConflict = doc._conflicts && doc._conflicts.length > 0;\n    var isTestLead = doc.lead_data.mql_id === 'sync_test' || doc._id.includes('lead_sync_conflict');\n\n    emit([doc.pipeline_stage, hasConflict ? 'with_conflict' : 'clean'], {\n      lead_id: doc.lead_data.mql_id,\n      source_node: doc.audit_trail ? doc.audit_trail.source_node : 'unknown',\n      test_scenario: isTestLead\n    });\n  }\n}"
+   },
+   "user_action_audit": {
+    "map": "function(doc) {\n  if (doc.audit_trail) {\n    emit([doc.audit_trail.created_by, doc.ledger_type], {\n      action_timestamp: doc.audit_trail.created_at,\n      document_id: doc._id,\n      source_node: doc.audit_trail.source_node\n    });\n  }\n}"
+   },
+   "post_incident_distribution": {
+    "map": "function(doc) {\n  if (doc.audit_trail && doc.audit_trail.source_node) {\n    var nodeRegion = doc.audit_trail.source_node.substring(0, 2);\n    var docStatus = doc.audit_trail.conflict_resolved_at ? 'resolved' :\n                   (doc._conflicts ? 'conflicted' : 'normal');\n\n    emit([nodeRegion, doc.ledger_type, docStatus], {\n      doc_count: 1,\n      incident_impact: doc.audit_trail.conflict_resolved_at || doc._conflicts ? 'affected' : 'unaffected'\n    });\n  }\n}"
+   },
+   "synchronization_performance": {
+    "map": "// Map function avec pré-calcul\nfunction(doc) {\n  if (!doc.audit_trail || !doc._rev) {\n    return;\n  }\n\n  var revisionNumber = parseInt(doc._rev.split('-')[0]);\n\n  // Émettre seulement les informations essentielles\n  if (revisionNumber > 1) {\n    emit([doc.audit_trail.source_node, 'R'], 1); // R = Replicated\n  } else {\n    emit([doc.audit_trail.source_node, 'O'], 1); // O = Original\n  }\n}",
+    "reduce": "function(keys, values, rereduce) {\n  return sum(values);\n}"
+   },
+   "synchronization_performance_optimized": {
+    "map": "function(doc) {\n  if (doc.audit_trail && doc._rev) {\n    var revisionNumber = parseInt(doc._rev.split('-')[0]);\n    var status = revisionNumber > 1 ? 'replicated' : 'original';\n\n    emit([doc.audit_trail.source_node, status], 1);\n  }\n}",
+    "reduce": "_count"
+   }
+  },
+  "ecommerce_sellers/_design/sales_audit": {
+   "partner_certification": {
+    "map": "function(doc) {\n  if (doc.ledger_type === 'partner_registry') {\n    emit([doc.certification_status, doc.seller_data.location.region], {\n      seller_id: doc.seller_data.seller_id,\n      business_city: doc.seller_data.business_info.city,\n      certification_date: doc.audit_trail.created_at,\n      certification_node: doc.audit_trail.source_node,\n      integrity_hash: doc.seller_hash\n    });\n  }\n}",
+    "reduce": "_count"
+   }
+  }
+ },
+ "commandes": [
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/integrity_verification\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/outage_impact_audit\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/geographic_distribution?group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/node_sync_performance\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/pipeline_resilience\"",
+  "curl \"http://admin:ecommerce2024@localhost:5989/ecommerce_sellers/_design/sales_audit/_view/partner_certification?group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/user_action_audit\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/post_incident_distribution\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?reduce=true&group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflicts_only_fast\"",
+  "curl \"http://admin:ecommerce2024@localhost:5988/ecommerce_orders/_design/audit/_view/conflicts_only_fast\"",
+  "curl \"http://admin:ecommerce2024@localhost:5989/ecommerce_orders/_design/audit/_view/conflicts_only_fast\"",
+  "curl \"http://admin:ecommerce2024@localhost:5990/ecommerce_orders/_design/audit/_view/conflicts_only_fast\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5988/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5989/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5990/ecommerce_leads/_design/sales_audit/_view/synchronization_performance_optimized?reduce=true&group=true\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_orders/_design/audit/_view/conflict_detection?reduce=false&startkey=%5B%22conflict_detected%22%5D&endkey=%5B%22conflict_detected%22,%7B%7D%5D\"",
+  "curl \"http://admin:ecommerce2024@localhost:5987/ecommerce_leads/_design/sales_audit/_view/synchronization_performance?group=true\""
+ ]
+}

@@ -140,7 +140,7 @@ func main() {
     fmt.Println()
     
     // 6. Conclusion
-    fmt.Println("❌ PROBLÈME: quel est le problème avec les modifications effectué sur le noeud 2!")
+    fmt.Println("❌ PROBLÈME: que sont devenues les modifications effectuées sur node2?")
     //fmt.Println("   Last-write-wins sans détection de conflit.")
     fmt.Println()
     

@@ -2,6 +2,7 @@
 # Vérifie les exemples corrigés du chapitre 13 : registre LevelDB et révision gagnante de CouchDB.
 # Usage : depuis le dossier verification du dépôt : ./verif_chapitre13_exemples.sh
 cd "$(dirname "$0")/.." || exit 1
+export COMPOSE_PROGRESS=quiet
 COMPOSE=ch13-registre/compose.yaml
 if [ ! -f "$COMPOSE" ] || [ ! -f ch13-registre/requirements.txt ]; then
   echo "Arrêt : ce script n'est pas dans le dossier verification du dépôt ($(pwd))."; exit 1
@@ -14,19 +15,11 @@ verifie() { if [ -n "$2" ] && [ "$2" = "$3" ]; then echo "OK    $1"; else echo "
 bloc() { echo; echo "== $1"; }
 
 bloc "LevelDB : registre.py (section 13.9)"
-V="$(mktemp -d)/venv"
-if command -v brew >/dev/null 2>&1; then
-  export CPPFLAGS="-I$(brew --prefix)/include -fno-rtti" LDFLAGS="-L$(brew --prefix)/lib"
-  brew list leveldb >/dev/null 2>&1 || echo "!! LevelDB absent : brew install leveldb"
-fi
-if command -v uv >/dev/null 2>&1; then
-  uv venv -q -p 3.12 "$V" && uv pip install -q --no-cache -p "$V/bin/python" -r ch13-registre/requirements.txt
-else
-  python3.12 -m venv "$V" && "$V/bin/pip" install -q --no-cache-dir -r ch13-registre/requirements.txt
-fi
-if "$V/bin/python" -c "import plyvel; print('plyvel installé, LevelDB', plyvel.__leveldb_version__)"; then
-  UN="$("$V/bin/python" ch13-registre/registre.py 2>&1)"; S1=$?; echo "$UN"
-  DEUX="$("$V/bin/python" ch13-registre/registre.py 2>&1)"; S2=$?
+source verification/plyvel_commun.sh
+preparer_plyvel "$(mktemp -d)"
+if py -c "import plyvel; print('plyvel installé, LevelDB', plyvel.__leveldb_version__)"; then
+  UN="$(py ch13-registre/registre.py 2>&1)"; S1=$?; echo "$UN"
+  DEUX="$(py ch13-registre/registre.py 2>&1)"; S2=$?
   verifie "les deux exécutions se terminent sans erreur" "0 0" "$S1 $S2"
   verifie "deux exécutions donnent le même résultat" "$UN" "$DEUX"
   ATTENDU="True False False True False True"
@@ -35,6 +28,7 @@ if "$V/bin/python" -c "import plyvel; print('plyvel installé, LevelDB', plyvel.
 else
   verifie "installation de plyvel" "réussie" "échouée"
 fi
+terminer_plyvel
 
 bloc "CouchDB : choix de la révision gagnante (section 13.6 et exercice 13.3)"
 docker compose -f "$COMPOSE" down -v >/dev/null 2>&1; docker compose -f "$COMPOSE" up -d
